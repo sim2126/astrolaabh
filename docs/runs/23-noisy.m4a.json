@@ -1,0 +1,180 @@
+{
+  "turns": [
+    {
+      "speaker": "Speaker 1",
+      "role": "unknown",
+      "text": "Much he ruved Chahai. What is the price?",
+      "stamp": "00:00",
+      "flags": [],
+      "start": 0.0,
+      "end": 3.17,
+      "id": "t1",
+      "original": "Much he ruved Chahai. What is the price?",
+      "original_speaker": "Speaker 1"
+    },
+    {
+      "speaker": "Speaker 2",
+      "role": "unknown",
+      "text": "Let me check and confirm.",
+      "stamp": "00:04",
+      "flags": [],
+      "start": 4.18,
+      "end": 6.18,
+      "id": "t2",
+      "original": "Let me check and confirm.",
+      "original_speaker": "Speaker 2"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "Much he ruved Chahai. What is the price?",
+    "topics": [
+      "Price & budget"
+    ],
+    "questions": [
+      {
+        "id": "t1",
+        "quote": "Much he ruved Chahai. What is the price?"
+      }
+    ],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "2",
+        "reason": "A response is present, but a question remains.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Much he ruved Chahai. What is the price?"
+          },
+          {
+            "id": "t2",
+            "quote": "Let me check and confirm."
+          }
+        ],
+        "label": "Understanding the customer",
+        "weight": 25
+      },
+      {
+        "key": "clarity",
+        "rating": "3",
+        "reason": "Readable response with no marked ambiguity.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "Let me check and confirm."
+          }
+        ],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "NA",
+        "reason": "No relevant request in this interaction.",
+        "evidence": [],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "1",
+        "reason": "0 of 1 questions have a possible substantive reply. Confirm relevance.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Much he ruved Chahai. What is the price?"
+          },
+          {
+            "id": "t2",
+            "quote": "Let me check and confirm."
+          }
+        ],
+        "label": "Questions addressed",
+        "weight": 10
+      },
+      {
+        "key": "rationale",
+        "rating": "NA",
+        "reason": "No relevant request in this interaction.",
+        "evidence": [],
+        "label": "Recommendation rationale",
+        "weight": 20
+      },
+      {
+        "key": "next",
+        "rating": "3",
+        "reason": "Names a follow-up action.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "Let me check and confirm."
+          }
+        ],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [
+      {
+        "category": "Question",
+        "severity": "high",
+        "title": "Customer question still open",
+        "reason": "No clear answer follows this question in the provided conversation.",
+        "action": "Confirm whether this was answered and share a direct response.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Much he ruved Chahai. What is the price?"
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      }
+    ],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "Much he ruved Chahai. What is the price?"
+      },
+      {
+        "kind": "next",
+        "id": "t2",
+        "quote": "Let me check and confirm."
+      }
+    ],
+    "references": [],
+    "coverage": 100.0,
+    "score": 56
+  },
+  "draft": {
+    "options": [
+      {
+        "id": "t1",
+        "label": "Your question or concern",
+        "text": "Much he ruved Chahai. What is the price?"
+      },
+      {
+        "id": "t2",
+        "label": "Next steps",
+        "text": "Let me check and confirm."
+      },
+      {
+        "id": "clarify",
+        "label": "To clarify",
+        "text": "Please confirm the outstanding details with us before proceeding."
+      }
+    ],
+    "selected": [
+      "t1",
+      "t2",
+      "clarify"
+    ],
+    "greeting": "Namaste",
+    "state": "unreviewed",
+    "version": 2
+  }
+}

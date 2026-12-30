@@ -1,0 +1,62 @@
+{
+  "needs": [
+    "Understanding the customer",
+    20,
+    25,
+    "Misstates the need",
+    "Gives a generic response",
+    "Identifies part of the need",
+    "Addresses the stated need",
+    "Checks context and addresses priorities"
+  ],
+  "clarity": [
+    "Clarity & consistency",
+    15,
+    15,
+    "Contradicts a key detail",
+    "Uses confusing or vague wording",
+    "Explains some details",
+    "Gives a clear consistent explanation",
+    "Explains simply and checks understanding"
+  ],
+  "claims": [
+    "Responsible claims",
+    20,
+    20,
+    "Promises a guaranteed outcome or contradicts a verified record",
+    "States a risky claim without qualification",
+    "Gives limited context on a relevant claim",
+    "Separates assumptions from checkable facts",
+    "Uses a matched reference and clearly states limits"
+  ],
+  "answers": [
+    "Questions addressed",
+    20,
+    10,
+    "Dismisses a clear concern",
+    "Leaves key questions open",
+    "Answers some questions",
+    "Answers the main questions",
+    "Resolves each question and checks for others"
+  ],
+  "rationale": [
+    "Recommendation rationale",
+    15,
+    20,
+    "Gives a rationale that contradicts the need",
+    "Recommends without a reason",
+    "Gives a generic reason",
+    "Connects the recommendation to the need",
+    "Explains fit, choices and limits"
+  ],
+  "next": [
+    "Next steps",
+    10,
+    10,
+    "Gives harmful or conflicting instructions",
+    "Leaves the next action unclear",
+    "Suggests a partial next step",
+    "Specifies the action and who acts",
+    "Confirms action, owner and timing"
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "turns": [
+    {
+      "speaker": "Customer",
+      "role": "unknown",
+      "text": "Can I wear a ring?",
+      "stamp": "00:02",
+      "flags": [],
+      "id": "t1",
+      "original": "Can I wear a ring?",
+      "original_speaker": "Customer"
+    },
+    {
+      "speaker": "Team",
+      "role": "unknown",
+      "text": "We discussed an emerald because you prefer green.",
+      "stamp": "00:08",
+      "flags": [],
+      "id": "t2",
+      "original": "We discussed an emerald because you prefer green.",
+      "original_speaker": "Team"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "Can I wear a ring?",
+    "topics": [
+      "Gemstones",
+      "Wearing instructions"
+    ],
+    "questions": [
+      {
+        "id": "t1",
+        "quote": "Can I wear a ring?"
+      }
+    ],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "3",
+        "reason": "A response follows the stated need. Check interpretation.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Can I wear a ring?"
+          },
+          {
+            "id": "t2",
+            "quote": "We discussed an emerald because you prefer green."
+          }
+        ],
+        "label": "Understanding the customer",
+        "weight": 25
+      },
+      {
+        "key": "clarity",
+        "rating": "3",
+        "reason": "Readable response with no marked ambiguity.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "We discussed an emerald because you prefer green."
+          }
+        ],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "3",
+        "reason": "1 of 1 questions have a possible substantive reply. Confirm relevance.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Can I wear a ring?"
+          },
+          {
+            "id": "t2",
+            "quote": "We discussed an emerald because you prefer green."
+          }
+        ],
+        "label": "Questions addressed",
+        "weight": 10
+      },
+      {
+        "key": "rationale",
+        "rating": "NA",
+        "reason": "No relevant request in this interaction.",
+        "evidence": [],
+        "label": "Recommendation rationale",
+        "weight": 20
+      },
+      {
+        "key": "next",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "Can I wear a ring?"
+      },
+      {
+        "kind": "observation",
+        "id": "t2",
+        "quote": "We discussed an emerald because you prefer green."
+      }
+    ],
+    "references": [],
+    "coverage": 62.5,
+    "score": 75
+  },
+  "draft": {
+    "options": [
+      {
+        "id": "t1",
+        "label": "Your question or concern",
+        "text": "Can I wear a ring?"
+      },
+      {
+        "id": "t2",
+        "label": "The consultant noted",
+        "text": "We discussed an emerald because you prefer green."
+      }
+    ],
+    "selected": [
+      "t1",
+      "t2"
+    ],
+    "greeting": "Namaste",
+    "state": "unreviewed",
+    "version": 2
+  }
+}

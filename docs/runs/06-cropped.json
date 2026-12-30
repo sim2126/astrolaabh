@@ -1,0 +1,107 @@
+{
+  "turns": [
+    {
+      "speaker": "Customer",
+      "role": "unknown",
+      "text": "Return period kya hai?",
+      "stamp": "31/01/26, 10:10 AM",
+      "flags": [],
+      "id": "t1",
+      "original": "Return period kya hai?",
+      "original_speaker": "Customer"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "Return period kya hai?",
+    "topics": [
+      "Returns"
+    ],
+    "questions": [
+      {
+        "id": "t1",
+        "quote": "Return period kya hai?"
+      }
+    ],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Understanding the customer",
+        "weight": 20
+      },
+      {
+        "key": "clarity",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Questions addressed",
+        "weight": 20
+      },
+      {
+        "key": "rationale",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Recommendation rationale",
+        "weight": 15
+      },
+      {
+        "key": "next",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [
+      {
+        "category": "Question",
+        "severity": "high",
+        "title": "Check for a reply outside this excerpt",
+        "reason": "No clear answer is visible here. The source is incomplete.",
+        "action": "Confirm whether this was answered and share a direct response.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Return period kya hai?"
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      }
+    ],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "Return period kya hai?"
+      }
+    ],
+    "references": [],
+    "coverage": 0.0,
+    "score": null
+  },
+  "draft": null
+}

@@ -1,0 +1,220 @@
+{
+  "turns": [
+    {
+      "speaker": "Speaker 1",
+      "role": "unknown",
+      "text": "Namasjet. I want a blue sapphire. Keetney carrot.",
+      "stamp": "00:00",
+      "flags": [
+        "Verify amount"
+      ],
+      "start": 0.0,
+      "end": 6.11,
+      "id": "t1",
+      "original": "Namasjet. I want a blue sapphire. Keetney carrot.",
+      "original_speaker": "Speaker 1"
+    },
+    {
+      "speaker": "Speaker 2",
+      "role": "unknown",
+      "text": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before",
+      "stamp": "00:06",
+      "flags": [
+        "Verify amount"
+      ],
+      "start": 6.11,
+      "end": 13.89,
+      "id": "t2",
+      "original": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before",
+      "original_speaker": "Speaker 2"
+    },
+    {
+      "speaker": "Speaker 2",
+      "role": "unknown",
+      "text": "ordering.",
+      "stamp": "00:13",
+      "flags": [
+        "Low confidence",
+        "Check speaker"
+      ],
+      "start": 13.89,
+      "end": 15.89,
+      "id": "t3",
+      "original": "ordering.",
+      "original_speaker": "Speaker 2"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "Namasjet. I want a blue sapphire. Keetney carrot.",
+    "topics": [
+      "Sizing & weight",
+      "Gemstones"
+    ],
+    "questions": [],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "3",
+        "reason": "A response follows the stated need. Check interpretation.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Namasjet. I want a blue sapphire. Keetney carrot."
+          },
+          {
+            "id": "t2",
+            "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+          }
+        ],
+        "label": "Understanding the customer",
+        "weight": 25
+      },
+      {
+        "key": "clarity",
+        "rating": "2",
+        "reason": "Check the flagged wording.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+          },
+          {
+            "id": "t3",
+            "quote": "ordering."
+          }
+        ],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "NA",
+        "reason": "No relevant request in this interaction.",
+        "evidence": [],
+        "label": "Questions addressed",
+        "weight": 10
+      },
+      {
+        "key": "rationale",
+        "rating": "3",
+        "reason": "Gives a reason with the suggestion.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+          }
+        ],
+        "label": "Recommendation rationale",
+        "weight": 20
+      },
+      {
+        "key": "next",
+        "rating": "3",
+        "reason": "Names a follow-up action.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+          }
+        ],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [
+      {
+        "category": "Clarification",
+        "severity": "high",
+        "title": "Confirm an unclear detail",
+        "reason": "Part of the source is ambiguous. Do not infer a value.",
+        "action": "Check the original with the speaker before sharing.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Namasjet. I want a blue sapphire. Keetney carrot."
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      },
+      {
+        "category": "Clarification",
+        "severity": "high",
+        "title": "Confirm an unclear detail",
+        "reason": "Part of the source is ambiguous. Do not infer a value.",
+        "action": "Check the original with the speaker before sharing.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      },
+      {
+        "category": "Clarification",
+        "severity": "high",
+        "title": "Confirm an unclear detail",
+        "reason": "Part of the source is ambiguous. Do not infer a value.",
+        "action": "Check the original with the speaker before sharing.",
+        "evidence": [
+          {
+            "id": "t3",
+            "quote": "ordering."
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      }
+    ],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "Namasjet. I want a blue sapphire. Keetney carrot."
+      },
+      {
+        "kind": "next",
+        "id": "t2",
+        "quote": "I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before"
+      },
+      {
+        "kind": "observation",
+        "id": "t3",
+        "quote": "ordering."
+      }
+    ],
+    "references": [],
+    "coverage": 77.8,
+    "score": 70
+  },
+  "draft": {
+    "options": [
+      {
+        "id": "clarify",
+        "label": "To clarify",
+        "text": "Please confirm the outstanding details with us before proceeding."
+      }
+    ],
+    "selected": [
+      "clarify"
+    ],
+    "greeting": "Namaste",
+    "state": "unreviewed",
+    "version": 2
+  }
+}

@@ -1,0 +1,12 @@
+*
+!api
+!api/*.py
+!api/*.json
+!api/demo
+!api/demo/*.mp3
+!scripts
+!scripts/models.py
+!pyproject.toml
+!uv.lock
+api/__pycache__
+scripts/__pycache__

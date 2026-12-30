@@ -1,0 +1,355 @@
+[
+  {
+    "file": "fresh.txt",
+    "seconds": 1.73,
+    "duplicate_opened": true,
+    "turns": [
+      {
+        "speaker": "A",
+        "role": "customer",
+        "text": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?",
+        "stamp": "30/12/26, 11:33",
+        "flags": [],
+        "id": "t1",
+        "original": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?",
+        "original_speaker": "A"
+      },
+      {
+        "speaker": "B",
+        "role": "team",
+        "text": "Let me check and confirm.",
+        "stamp": "30/12/26, 11:34",
+        "flags": [],
+        "id": "t2",
+        "original": "Let me check and confirm.",
+        "original_speaker": "B"
+      }
+    ],
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "usd": 0.0,
+      "seconds": 0.0,
+      "runs": 1
+    },
+    "report": {
+      "engine": "Local rubric · provisional",
+      "version": 2,
+      "goal": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?",
+      "topics": [],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "2",
+          "reason": "A response is present, but a question remains.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            },
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "Readable response with no marked ambiguity.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No relevant request in this interaction.",
+          "evidence": [],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "1",
+          "reason": "0 of 1 questions have a possible substantive reply. Confirm relevance.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            },
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No relevant request in this interaction.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "3",
+          "reason": "Names a follow-up action.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Question",
+          "severity": "high",
+          "title": "Customer question still open",
+          "reason": "No clear answer follows this question in the provided conversation.",
+          "action": "Confirm whether this was answered and share a direct response.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+        },
+        {
+          "kind": "next",
+          "id": "t2",
+          "quote": "Let me check and confirm."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 52
+    },
+    "draft": null
+  },
+  {
+    "file": "fresh.wav",
+    "seconds": 11.42,
+    "duplicate_opened": true,
+    "turns": [
+      {
+        "speaker": "Speaker 1",
+        "role": "customer",
+        "text": "Can you send my order details by email?",
+        "stamp": "00:00",
+        "flags": [],
+        "start": 0.0,
+        "end": 3.06,
+        "id": "t1",
+        "original": "Can you send my order details by email?",
+        "original_speaker": "Speaker 1"
+      },
+      {
+        "speaker": "Speaker 2",
+        "role": "team",
+        "text": "Yes.",
+        "stamp": "00:03",
+        "flags": [],
+        "start": 3.06,
+        "end": 4.06,
+        "id": "t2",
+        "original": "Yes.",
+        "original_speaker": "Speaker 2"
+      },
+      {
+        "speaker": "Speaker 2",
+        "role": "team",
+        "text": "I will email your order details this afternoon.",
+        "stamp": "00:04",
+        "flags": [],
+        "start": 4.06,
+        "end": 7.13,
+        "id": "t3",
+        "original": "I will email your order details this afternoon.",
+        "original_speaker": "Speaker 2"
+      }
+    ],
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 8.04,
+      "usd": 0.0,
+      "seconds": 7.24,
+      "runs": 2,
+      "asr": "Local multilingual ASR"
+    },
+    "report": {
+      "engine": "Local rubric · provisional",
+      "version": 2,
+      "goal": "Can you send my order details by email?",
+      "topics": [],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "Can you send my order details by email?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "3",
+          "reason": "A response follows the stated need. Check interpretation.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Can you send my order details by email?"
+            },
+            {
+              "id": "t2",
+              "quote": "Yes."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 25
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "Readable response with no marked ambiguity.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Yes."
+            },
+            {
+              "id": "t3",
+              "quote": "I will email your order details this afternoon."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No relevant request in this interaction.",
+          "evidence": [],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "3",
+          "reason": "1 of 1 questions have a possible substantive reply. Confirm relevance.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Can you send my order details by email?"
+            },
+            {
+              "id": "t3",
+              "quote": "I will email your order details this afternoon."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 10
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No relevant request in this interaction.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 20
+        },
+        {
+          "key": "next",
+          "rating": "3",
+          "reason": "Names a follow-up action.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "I will email your order details this afternoon."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "Can you send my order details by email?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "Yes."
+        },
+        {
+          "kind": "next",
+          "id": "t3",
+          "quote": "I will email your order details this afternoon."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 75
+    },
+    "draft": {
+      "options": [
+        {
+          "id": "t1",
+          "label": "Your question or concern",
+          "text": "Can you send my order details by email?"
+        },
+        {
+          "id": "t2",
+          "label": "Team response",
+          "text": "Yes."
+        },
+        {
+          "id": "t3",
+          "label": "Next steps",
+          "text": "I will email your order details this afternoon."
+        }
+      ],
+      "selected": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "greeting": "Namaste",
+      "state": "unreviewed",
+      "version": 2
+    }
+  }
+]

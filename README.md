@@ -1,0 +1,73 @@
+# AstroLaabh · Conversation intelligence
+
+[Open the demo](https://astrolaabh-seven.vercel.app) · [Watch the walkthrough](docs/walkthrough.mp4) · [Founder note](docs/pilot.md) · [Test report](docs/evaluation.md) · [Rubric](docs/rubric.md)
+
+A shared workspace for checking customer conversations, acting on open questions and approving source-backed call recaps. Start on **Today**. Select a case, open a finding and follow the quotation to the original turn. Each score has a rationale, evidence and a visible coverage limit.
+
+![A priority queue of synthetic conversations](docs/screens/today.png)
+
+## Try it in two minutes
+
+1. Open **Blue sapphire consultation** in a fresh browser session. All preloaded records are synthetic. The four utterances in this particular case were aligned by hand to an included speech clip. A missing amount is intentional.
+2. Click the quotation at 00:10. Listen, then inspect **Customer draft**. The unclear amount is omitted. Try approving the clarification version.
+3. Use **Edit source**, change the third turn to `Five carats.`, mark it checked, save and confirm. The old approval is retired. Check **History** for prior text and saved selections.
+4. Review the new draft, adjust the greeting or included source passages, approve, reload, then copy either format. The server checks the revision again. There is no send action.
+5. In **Follow-up**, assign a reviewer and record a note. Resolve or reopen an individual finding separately. Use **Insights** to see repeated concerns by channel, date and confirmed team member. Hide samples when inspecting a real pilot.
+
+The public URL opens an isolated practice workspace per browser profile. **New analysis** unlocks the separate, shared reviewer workspace with a private access key. Obtain it from the project owner through a secure channel. This is different from any vendor credential. The local loopback setup accepts uploads without a key by default.
+
+### New inputs
+
+| Route | Accepted files | Limits and review |
+| --- | --- | --- |
+| WhatsApp export | UTF-8 TXT with numeric date, time and sender | One file, 1 MB. Android and bracketed iOS forms, multiline bodies, notice filtering. Date strings are preserved. |
+| WhatsApp images | PNG, JPG, JPEG | 1–20 in upload order, 6 MB and 16 megapixels each, 40 MB combined. One still frame per file. Verify image regions, speaker side, order and overlap. Starts as partial. |
+| Google Meet | Authorized test TXT or recording | Import fallback. Plain text uses `[00:05] Person: message` or `Person: message`. Convert Google Docs or caption exports first. No bot joins a meeting. |
+| Recording | MP3, PCM-compatible WAV, M4A or MP4 with a decodable audio stream | One file, 100 MB and 30 minutes. FFmpeg produces a timeline-aligned audio track. Test consultations, sales and support share the same review flow. |
+
+All routes accept up to 500 turns, 80,000 characters total and 6,000 per turn. MB is decimal. Choose an authorized file, set its type, acknowledge permission and inspect the result. **Edit source** assigns roles per speaker or per turn. Only enter a verified person's name. Mark incomplete sources and double-check weights, dates and unclear audio. A duplicate file set in the same channel and call type reopens the saved case.
+
+Try the [guarantee chat](samples/03-guarantee.txt), [cropped export](samples/06-cropped.txt), [screenshot](samples/20-chat.png), [Meet test transcript](samples/19-meet.txt), [support WAV](samples/22-support.wav), [noisy Hinglish M4A](samples/23-noisy.m4a) and [sales MP4](samples/24-sales.mp4). [Measured outputs](docs/runs/) include full examples and failed recognitions. Review output before use. Never upload private customer data without the required authorization.
+
+## What runs
+
+- **Verified on the hosted build** — Vercel serves a Next.js static export. FastAPI on Railway accepts uploads directly and stores private cases and media in PostgreSQL. Local Tesseract reads screenshots. A local multilingual speech model and speaker clustering process recordings. A transparent, conservative rule set produces provisional reports and extracts. The seeded cases use this same local evaluation path.
+- **Credential-dependent** — set `ANTHROPIC_API_KEY` on the server to use Claude vision and structured evaluation for non-sample uploads. [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) are parsed into Pydantic models. The installed SDK was tested with an offline HTTP transport. No paid model response is claimed. The initial deployment had no provider keys.
+- **Optional** — `DEEPGRAM_API_KEY` selects [Nova-3 multilingual](https://developers.deepgram.com/docs/nova-3-language-prompting) and [diarization](https://developers.deepgram.com/docs/diarization) for recordings. Absent a key, the CPU models run on the API host. No OpenAI API calls or API credits are used. A configured provider failure is surfaced for retry.
+- **Proposed** — live meeting capture, WhatsApp webhooks, verified commercial catalog, automatic escalation, multi-tenant access and production retention controls. The demonstration imports authorized artifacts only.
+
+## Local setup
+
+Use Python 3.12, uv, Node 22 and npm. Run from the repository root. The setup downloads open model weights, OCR data and a packaged FFmpeg executable. Allow several GB for package caches and builds.
+
+```powershell
+uv sync --frozen --python 3.12
+uv run python scripts/models.py
+npm --prefix web ci
+uv run uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+In a second terminal run `npm --prefix web run dev -- --hostname localhost --port 3000` and open [localhost:3000](http://localhost:3000). Use this exact host for CORS. Shut down with Ctrl+C. SQLite defaults to `.data/cases.db`. Set `DATABASE_URL` to a PostgreSQL URL for persistent shared storage. The initial schema is created at startup. Run one API process.
+
+Create or edit the ignored root `.env` using [.env.example](.env.example) as a guide. Use `ANTHROPIC_MODEL` to change the default `claude-haiku-4-5`. Restart the API after changes. Keep all keys on the API side. Local testing needs neither a subscription nor a provider key. For the current Railway instance, the owner can save `ANTHROPIC_API_KEY` in that file and run `.\scripts\enable-claude.ps1` from PowerShell. The script checks model access, streams the key to the named API service via stdin and checks the deployment.
+
+### Tests
+
+```powershell
+uv run pytest -q
+uv run python -m scripts.benchmark
+npm --prefix web run check
+npm --prefix web run build
+npm --prefix web test
+```
+
+The browser suite expects running local services, Chrome and a **fresh disposable** workspace. It edits synthetic cases and deletes its own uploads. Use a new `DATA_DIR` and unset `DATABASE_URL` for that run. The benchmark forces a temporary database and no vendor keys. Its optional `--providers` switch enables configured services and may incur charges. See [results and limitations](docs/evaluation.md).
+
+### Deploy with the CLIs
+
+1. Sign in using `npx --yes @railway/cli login` and `vercel login`. Create or link a dedicated Railway project. Add an empty service named `api` and a Postgres database. Generate an HTTPS domain targeting port 8000.
+2. Set the API's private variables `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `PORT=8000`, `WEB_ORIGIN` equal to the exact Vercel production origin, and a strong random `WORKSPACE_KEY` of at least 20 characters. Set any provider keys via Railway's private variables or the supplied stdin script after confirming the project with `npx --yes @railway/cli status`. Never put them in Vercel or Git.
+3. Run `.\scripts\deploy.ps1` from the linked root. It stages an allowlist and uses the Railway CLI. Check `/health`. The Docker build fetches CPU models and system OCR data. The bundled synthetic audio is the only committed media used at API runtime.
+4. Create the Vercel project, then run `.\scripts\publish.ps1 -ApiUrl https://YOUR-API-HOST -Scope YOUR-VERCEL-SCOPE`. The script builds the frontend with only the public API URL and deploys `web/out`. Update `WEB_ORIGIN` if the assigned alias differs. Use the production URL for the reviewer session.
+
+[Architecture and safeguards](docs/design.md) · [Economics and rollout](docs/pilot.md) · [Evaluation](docs/evaluation.md) · [Source and service disclosure](docs/design.md#tools-and-reuse)

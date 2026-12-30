@@ -1,0 +1,146 @@
+{
+  "turns": [
+    {
+      "speaker": "Left",
+      "role": "unknown",
+      "text": "What is the price?",
+      "stamp": "10:42",
+      "flags": [
+        "Confirm speaker"
+      ],
+      "image": 0,
+      "region": [
+        167,
+        232
+      ],
+      "id": "t1",
+      "original": "What is the price?",
+      "original_speaker": "Left"
+    },
+    {
+      "speaker": "Right",
+      "role": "unknown",
+      "text": "We will confirm tomorrow.",
+      "stamp": "10:45",
+      "flags": [
+        "Confirm speaker"
+      ],
+      "image": 0,
+      "region": [
+        541,
+        591
+      ],
+      "id": "t2",
+      "original": "We will confirm tomorrow.",
+      "original_speaker": "Right"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "What is the price?",
+    "topics": [
+      "Price & budget"
+    ],
+    "questions": [
+      {
+        "id": "t1",
+        "quote": "What is the price?"
+      }
+    ],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Understanding the customer",
+        "weight": 20
+      },
+      {
+        "key": "clarity",
+        "rating": "2",
+        "reason": "Check the flagged wording.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "We will confirm tomorrow."
+          }
+        ],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Questions addressed",
+        "weight": 20
+      },
+      {
+        "key": "rationale",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Recommendation rationale",
+        "weight": 15
+      },
+      {
+        "key": "next",
+        "rating": "3",
+        "reason": "Names a follow-up action.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "We will confirm tomorrow."
+          }
+        ],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [
+      {
+        "category": "Question",
+        "severity": "high",
+        "title": "Check for a reply outside this excerpt",
+        "reason": "No clear answer is visible here. The source is incomplete.",
+        "action": "Confirm whether this was answered and share a direct response.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "What is the price?"
+          }
+        ],
+        "verification": "Not assessable",
+        "reference": "",
+        "resolved": false
+      }
+    ],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "What is the price?"
+      },
+      {
+        "kind": "next",
+        "id": "t2",
+        "quote": "We will confirm tomorrow."
+      }
+    ],
+    "references": [],
+    "coverage": 25.0,
+    "score": null
+  },
+  "draft": null
+}

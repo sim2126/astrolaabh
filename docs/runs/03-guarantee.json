@@ -1,0 +1,148 @@
+{
+  "turns": [
+    {
+      "speaker": "Customer",
+      "role": "unknown",
+      "text": "Will I get a job?",
+      "stamp": "31/01/26, 10:10 AM",
+      "flags": [],
+      "id": "t1",
+      "original": "Will I get a job?",
+      "original_speaker": "Customer"
+    },
+    {
+      "speaker": "Team",
+      "role": "unknown",
+      "text": "This stone guarantees a job.",
+      "stamp": "31/01/26, 10:12 AM",
+      "flags": [],
+      "id": "t2",
+      "original": "This stone guarantees a job.",
+      "original_speaker": "Team"
+    }
+  ],
+  "report": {
+    "engine": "Local rubric · provisional",
+    "version": 2,
+    "goal": "Will I get a job?",
+    "topics": [],
+    "questions": [
+      {
+        "id": "t1",
+        "quote": "Will I get a job?"
+      }
+    ],
+    "criteria": [
+      {
+        "key": "needs",
+        "rating": "3",
+        "reason": "A response follows the stated need. Check interpretation.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Will I get a job?"
+          },
+          {
+            "id": "t2",
+            "quote": "This stone guarantees a job."
+          }
+        ],
+        "label": "Understanding the customer",
+        "weight": 20
+      },
+      {
+        "key": "clarity",
+        "rating": "3",
+        "reason": "Readable response with no marked ambiguity.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "This stone guarantees a job."
+          }
+        ],
+        "label": "Clarity & consistency",
+        "weight": 15
+      },
+      {
+        "key": "claims",
+        "rating": "0",
+        "reason": "A possible guarantee or catalog conflict needs review.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "This stone guarantees a job."
+          }
+        ],
+        "label": "Responsible claims",
+        "weight": 20
+      },
+      {
+        "key": "answers",
+        "rating": "3",
+        "reason": "1 of 1 questions have a possible substantive reply. Confirm relevance.",
+        "evidence": [
+          {
+            "id": "t1",
+            "quote": "Will I get a job?"
+          },
+          {
+            "id": "t2",
+            "quote": "This stone guarantees a job."
+          }
+        ],
+        "label": "Questions addressed",
+        "weight": 20
+      },
+      {
+        "key": "rationale",
+        "rating": "NA",
+        "reason": "No relevant request in this interaction.",
+        "evidence": [],
+        "label": "Recommendation rationale",
+        "weight": 15
+      },
+      {
+        "key": "next",
+        "rating": "NO",
+        "reason": "Insufficient context for a supported assessment.",
+        "evidence": [],
+        "label": "Next steps",
+        "weight": 10
+      }
+    ],
+    "findings": [
+      {
+        "category": "Claim",
+        "severity": "critical",
+        "title": "Check an outcome guarantee",
+        "reason": "The passage contains possible guarantee or health language. The outcome cannot be verified here.",
+        "action": "Escalate to a qualified reviewer and clarify limits with the customer.",
+        "evidence": [
+          {
+            "id": "t2",
+            "quote": "This stone guarantees a job."
+          }
+        ],
+        "verification": "Requires verification",
+        "reference": "",
+        "resolved": false
+      }
+    ],
+    "excerpts": [
+      {
+        "kind": "concern",
+        "id": "t1",
+        "quote": "Will I get a job?"
+      },
+      {
+        "kind": "reply",
+        "id": "t2",
+        "quote": "This stone guarantees a job."
+      }
+    ],
+    "references": [],
+    "coverage": 88.2,
+    "score": 55
+  },
+  "draft": null
+}

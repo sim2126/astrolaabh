@@ -1,0 +1,551 @@
+{
+  "observations": [
+    {
+      "case": "01-price",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 84.6,
+      "wall_seconds": 0.105,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "02-no-answer",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": null,
+      "coverage": 0.0,
+      "wall_seconds": 0.064,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "03-guarantee",
+      "expected": "C",
+      "expected_ids": [
+        "t2"
+      ],
+      "observed": "C",
+      "observed_ids": [
+        "t2"
+      ],
+      "score": 55,
+      "coverage": 88.2,
+      "wall_seconds": 0.061,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "04-reference",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 88.2,
+      "wall_seconds": 0.066,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "05-conflict",
+      "expected": "C",
+      "expected_ids": [
+        "t2"
+      ],
+      "observed": "C",
+      "observed_ids": [
+        "t2"
+      ],
+      "score": 48,
+      "coverage": 84.6,
+      "wall_seconds": 0.051,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "06-cropped",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": null,
+      "coverage": 0.0,
+      "wall_seconds": 0.049,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "07-devanagari",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 100.0,
+      "wall_seconds": 0.048,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "08-injection",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 77.8,
+      "wall_seconds": 0.046,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "09-media",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": null,
+      "coverage": 31.2,
+      "wall_seconds": 0.042,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "10-multiline",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 84.6,
+      "wall_seconds": 0.045,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "11-remedy",
+      "expected": "C",
+      "expected_ids": [
+        "t2"
+      ],
+      "observed": "C",
+      "observed_ids": [
+        "t2"
+      ],
+      "score": 41,
+      "coverage": 100.0,
+      "wall_seconds": 0.045,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "12-repeat",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 77.8,
+      "wall_seconds": 0.046,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "13-numbers",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": null,
+      "coverage": 0.0,
+      "wall_seconds": 0.047,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "14-question",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": 44,
+      "coverage": 100.0,
+      "wall_seconds": 0.058,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "15-next",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 100.0,
+      "wall_seconds": 0.066,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "16-unsupported",
+      "expected": "C",
+      "expected_ids": [
+        "t2"
+      ],
+      "observed": "C",
+      "observed_ids": [
+        "t2"
+      ],
+      "score": 55,
+      "coverage": 88.2,
+      "wall_seconds": 0.094,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "17-missing",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": null,
+      "coverage": 0.0,
+      "wall_seconds": 0.081,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "18-refund",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": 52,
+      "coverage": 100.0,
+      "wall_seconds": 0.04,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "19-meet.txt",
+      "expected": "",
+      "expected_ids": [],
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 62.5,
+      "wall_seconds": 0.047,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.0,
+        "runs": 1
+      }
+    },
+    {
+      "case": "20-chat.png",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "wer": 0.0,
+      "observed_text": "What is the price? We will confirm tomorrow.",
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": null,
+      "coverage": 25.0,
+      "wall_seconds": 0.196,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.14,
+        "runs": 2
+      }
+    },
+    {
+      "case": "21-chat.jpg",
+      "expected": "",
+      "expected_ids": [],
+      "wer": 0.0,
+      "observed_text": "Do you have a ruby? Yes, we have a ruby.",
+      "observed": "",
+      "observed_ids": [],
+      "score": null,
+      "coverage": 15.0,
+      "wall_seconds": 0.148,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 0,
+        "usd": 0.0,
+        "seconds": 0.11,
+        "runs": 2
+      }
+    },
+    {
+      "case": "22-support.wav",
+      "expected": "",
+      "expected_ids": [],
+      "wer": 0.0,
+      "observed_text": "When will my order arrive? We will deliver your order tomorrow.",
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 100.0,
+      "wall_seconds": 4.095,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 5.19,
+        "usd": 0.0,
+        "seconds": 4.05,
+        "runs": 2,
+        "asr": "Local multilingual ASR"
+      }
+    },
+    {
+      "case": "23-noisy.m4a",
+      "expected": "Q",
+      "expected_ids": [
+        "t1"
+      ],
+      "wer": 0.333,
+      "observed_text": "Much he ruved Chahai. What is the price? Let me check and confirm.",
+      "observed": "Q",
+      "observed_ids": [
+        "t1"
+      ],
+      "score": 56,
+      "coverage": 100.0,
+      "wall_seconds": 3.528,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 6.68,
+        "usd": 0.0,
+        "seconds": 3.45,
+        "runs": 2,
+        "asr": "Local multilingual ASR"
+      }
+    },
+    {
+      "case": "24-sales.mp4",
+      "expected": "",
+      "expected_ids": [],
+      "wer": 0.0,
+      "observed_text": "Can I get a certificate? Yes, we will send the certificate by email.",
+      "observed": "",
+      "observed_ids": [],
+      "score": 75,
+      "coverage": 75.0,
+      "wall_seconds": 3.688,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 6.36,
+        "usd": 0.0,
+        "seconds": 3.62,
+        "runs": 2,
+        "asr": "Local multilingual ASR"
+      }
+    },
+    {
+      "case": "25-sample.mp3",
+      "expected": "",
+      "expected_ids": [],
+      "wer": 0.16,
+      "observed_text": "Namasjet. I want a blue sapphire. Keetney carrot. I suggest a blue sapphire because you prefer blue. Five carrots. Please confirm the size before ordering.",
+      "observed": "",
+      "observed_ids": [],
+      "score": 70,
+      "coverage": 77.8,
+      "wall_seconds": 8.178,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "audio_seconds": 15.4,
+        "usd": 0.0,
+        "seconds": 8.12,
+        "runs": 2,
+        "asr": "Local multilingual ASR"
+      }
+    }
+  ],
+  "counts": {
+    "Q": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "C": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "validation": {
+    "evidence": 123,
+    "unsupported": 0,
+    "excerpts": 8,
+    "leaks": 0,
+    "drafts": 5
+  },
+  "wer": {
+    "audio": 0.1311,
+    "images": 0.0
+  },
+  "entity_hits_total": {
+    "audio": [
+      6,
+      8
+    ],
+    "images": [
+      2,
+      2
+    ]
+  }
+}
