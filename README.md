@@ -8,6 +8,8 @@ A workspace for checking customer conversations, acting on open questions and ap
 
 ## Try it in two minutes
 
+**For a live Claude analysis**, open **Ruby authenticity check** → **Run with Claude** → **Confirm & analyze**. Review the guarantee finding and select its quotation. Open **History** to see the model, token counts and previous version. The button is offered on a local sample preview. Use **New analysis** for a different file.
+
 1. Open **Blue sapphire consultation** in a fresh browser session. All preloaded records are synthetic. The four utterances in this particular case were aligned by hand to an included speech clip. A missing amount is intentional.
 2. Click the quotation at 00:10. Listen, then inspect **Customer draft**. The unclear amount is omitted. Try approving the clarification version.
 3. Use **Edit source**, change the third turn to `Five carats.`, mark it checked, save and confirm. The old approval is retired. Check **History** for prior text and saved selections.
@@ -33,8 +35,8 @@ Try the [guarantee chat](samples/03-guarantee.txt), [cropped export](samples/06-
 
 ## What runs
 
-- **Verified on the hosted build** — Vercel serves a Next.js static export. FastAPI on Railway accepts uploads directly and stores private cases and media in PostgreSQL. Local Tesseract reads screenshots. A local multilingual speech model and speaker clustering process recordings. A transparent, conservative rule set produces provisional reports and extracts. The seeded cases use this same local evaluation path.
-- **Credential-dependent** — set `ANTHROPIC_API_KEY` on the server for Claude vision and structured evaluation. Loading precomputed previews does not call a paid provider. Fresh analyses and re-evaluations use the configured provider, including files chosen from the example buttons. [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) are parsed into Pydantic models. The report shows the actual engine and **History** lists token use. The initial deployment used local processing.
+- **Verified on the hosted build** — Vercel serves a Next.js static export. FastAPI on Railway accepts uploads directly and stores cases and media in PostgreSQL. Claude Haiku 4.5 reads screenshots and assesses transcripts using [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Local multilingual speech recognition and speaker clustering run on Railway before the transcript is sent to Claude. See the [recorded live results](docs/runs/claude.json).
+- **Previews and local development** — the six synthetic cases load without calling a paid provider. **Run with Claude** creates a new version from a preview and retires previous approval. Fresh analyses and re-evaluations also use Claude when `ANTHROPIC_API_KEY` is configured. The report shows the engine and **History** lists token use. With no key, Tesseract reads screenshots and local rules produce provisional reports. The walkthrough shows that initial configuration.
 - **Optional** — `DEEPGRAM_API_KEY` selects [Nova-3 multilingual](https://developers.deepgram.com/docs/nova-3-language-prompting) and [diarization](https://developers.deepgram.com/docs/diarization) for recordings. Absent a key, the CPU models run on the API host. No OpenAI API calls or API credits are used. A configured provider failure is surfaced for retry.
 - **Proposed** — live meeting capture, WhatsApp webhooks, verified commercial catalog, automatic escalation, multi-tenant access and production retention controls. The demonstration imports authorized artifacts only.
 
@@ -64,6 +66,8 @@ npm --prefix web test
 ```
 
 The browser suite expects running services and Chrome. It uses fresh browser profiles, edits synthetic cases and deletes its own uploads. Use a new `DATA_DIR` and unset `DATABASE_URL` for a local run. The benchmark forces a temporary database and no vendor keys. Its optional `--providers` switch enables configured services and may incur charges. The hosted smoke test `uv run python scripts/smoke.py --claude` explicitly checks paid text, vision and transcribed call processing for this deployment. See [results and limitations](docs/evaluation.md).
+
+For an authorized production check, set `TEST_URL` to the hosted origin and `TEST_CLAUDE=yes` before running the browser suite. This uses paid requests. It adds a sample-to-Claude review and checks that new reports show the Claude engine. The [sample report](docs/screens/claude.png) shows a critical issue with the score withheld when coverage is low.
 
 ### Deploy with the CLIs
 

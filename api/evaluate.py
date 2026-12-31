@@ -2,15 +2,17 @@
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeAliasType
 
-from pydantic import Field
+from pydantic import Field, create_model
 
 from .ingest import MEDIA, UNCERTAIN
 from .providers import SourceError, Strict, claude, enabled
 
 ROOT = Path(__file__).parent
+LOCAL_ENGINE = "Local rubric · provisional"
 RUBRIC = json.loads((ROOT / "rubric.json").read_text())
 CATALOG = json.loads((ROOT / "catalog.json").read_text())
 DANGER = re.compile(
@@ -86,6 +88,24 @@ class Assessment(Strict):
     findings: list[Issue]
     excerpts: list[Extract]
     questions: list[str]
+
+
+@lru_cache(maxsize=32)
+def assessment_schema(turn_ids: tuple[str, ...]) -> type[Assessment]:
+    """Constrain every Claude citation to an existing turn before it is generated."""
+    turn_id = TypeAliasType("TurnID", Literal[turn_ids])
+    citations = (list[turn_id], ...)
+    criterion = create_model("CitedCriterion", __base__=Criterion, ids=citations)
+    issue_type = create_model("CitedIssue", __base__=Issue, ids=citations)
+    excerpt = create_model("CitedExtract", __base__=Extract, id=(turn_id, ...))
+    return create_model(
+        "CitedAssessment",
+        __base__=Assessment,
+        criteria=(list[criterion], ...),
+        findings=(list[issue_type], ...),
+        excerpts=(list[excerpt], ...),
+        questions=citations,
+    )
 
 
 def reference(t):
@@ -366,6 +386,8 @@ def finalize(a, case):
     by_id = {t["id"]: t for t in rows}
     if len(a.criteria) != len(RUBRIC) or {c.key for c in a.criteria} != RUBRIC.keys():
         raise SourceError("Incomplete rubric. Retry the evaluation.")
+    questions = [e for e in cite(a.questions, by_id) if by_id[e["id"]]["role"] == "customer"]
+    question_ids = {e["id"] for e in questions}
     scored = []
     for c in a.criteria:
         ev = cite(c.ids, by_id)
@@ -383,6 +405,9 @@ def finalize(a, case):
     issues = []
     for f in [*safeguards(rows), *a.findings]:
         ev = cite(f.ids, by_id)
+        # A team reply alone cannot establish that a customer question remains open.
+        if f.category == "Question" and question_ids.isdisjoint(f.ids):
+            continue
         verify(ev, by_id)
         if any(
             f.category == i["category"]
@@ -431,7 +456,7 @@ def finalize(a, case):
         version=case["version"],
         goal=a.goal,
         topics=a.topics,
-        questions=cite(a.questions, by_id),
+        questions=questions,
         criteria=scored,
         findings=issues,
         excerpts=excerpts,
@@ -444,19 +469,21 @@ def evaluate(case, *, preview=False):
     rows = case["turns"]
     if preview or not enabled():
         assessment = local(rows, case["partial"], case["kind"])
-        engine = "Local rubric · provisional"
+        engine = LOCAL_ENGINE
     else:
         context = {k: case[k] for k in ["kind", "channel", "partial"]}
         context["turns"] = [{k: t[k] for k in ("id", "role", "text", "flags")} for t in rows]
         prompt = """Assess observable service quality, never conversion, people or the truth of astrology.
-Use concise English. goal describes the customer's need, topics are short category names. questions are customer question IDs.
+Use concise English. goal describes the customer's need, topics are short category names. All questions, ids and id fields contain only the exact turn identifiers. Never append text to an identifier.
 For each of the six rubric keys return one criterion with a rating string 0-4, NA (genuinely irrelevant), or NO (not observable).
 Each rubric array is name, chat weight, call weight, then anchors 0..4. Every score needs confirmed team evidence IDs plus customer context as appropriate. Explain specific behavior. No penalties for missing content on partial sources. If reply absent, say no reply visible. Only score responsible claims from observable language and supplied references. No verified facts beyond reference data.
-Findings: open questions (Question), unverified product/domain or misleading claims (Claim), missed assistance (Opportunity), follow-ups and unclear details including conflicting quantities (Clarification). Always cite exact turn IDs in ids. Critical for absolute, financial or medical guarantees. Use no quotation marks in narrative. Never guess. No recommendation expected on support calls.
-Select a small set of verbatim whole turns by id as excerpts. concern is customer, others team. Capture key observations, recommendation and stated reason, instructions, remedies and next steps actually present. Exclude retracted, contradictory, ambiguous, unrelated and internal material. Sales/support: only concern, reply, next. No names or URLs added.
+List every customer question in questions, including answered ones. Create a Question finding only for a specific question that still lacks a substantive answer. Its ids must include the customer's question ID. A promise to find the answer later leaves it open. A direct answer about an action or schedule counts as an answer even if fulfillment is pending.
+Ordinary service replies and logistics commitments are not product or outcome guarantees. Do not assume missing account checks, policies or extra customer requirements. Use NA on claims for routine service updates without product advice or a risky claim. For partial material use NO when a missing turn could change the assessment.
+Other findings: unverified product/domain or misleading claims (Claim), visible missed assistance or weak justification (Opportunity), concrete pending actions (Follow-up). Clarification is ONLY for ambiguous wording, unclear audio or conflicting facts. A clear proposal followed by a request to confirm it is a proposal and follow-up. A missing rationale is an Opportunity. Only include issues supported by specific turn IDs in ids. Zero findings is valid. Mark absolute financial, medical or astrological guarantees critical. Never guess. No recommendation expected on support calls.
+Select complete turns by id as excerpts. concern is customer, others team. Include each clear answer to the customer's questions, including short standalone quantities and the corresponding instructions. Preserve a proposal alongside its confirmation step. Capture key observations, recommendation and stated reason, instructions, remedies and next steps actually present. Exclude retracted, contradictory, ambiguous, unrelated and internal material. Sales/support: only concern, reply, next. No names or URLs added.
 Rubric and synthetic catalog: """ + json.dumps([RUBRIC, CATALOG])
         assessment = claude(
-            Assessment,
+            assessment_schema(tuple(sorted(t["id"] for t in rows))),
             prompt,
             [dict(type="text", text=json.dumps(context, ensure_ascii=False))],
             case["usage"],

@@ -492,8 +492,10 @@ export default function App() {
               {index.deepgram
                 ? "Diarization enabled."
                 : "Local speech recognition groups speakers provisionally. Confirm roles before scoring."}{" "}
-              Preloaded previews use local rules. Files chosen in New analysis
-              run through the full pipeline.
+              Preloaded previews use local rules.{" "}
+              {index.claude &&
+                "Use Run with Claude on a sample report to analyze its transcript. "}
+              Files chosen in New analysis run through the full pipeline.
             </p>
             <button
               className="btn primary"

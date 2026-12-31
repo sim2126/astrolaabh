@@ -1,0 +1,519 @@
+[
+  {
+    "file": "fresh.txt",
+    "seconds": 16.72,
+    "duplicate_opened": true,
+    "partial": false,
+    "turns": [
+      {
+        "speaker": "A",
+        "role": "customer",
+        "text": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?",
+        "stamp": "30/12/26, 11:33",
+        "flags": [],
+        "id": "t1",
+        "original": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?",
+        "original_speaker": "A"
+      },
+      {
+        "speaker": "B",
+        "role": "team",
+        "text": "Let me check and confirm.",
+        "stamp": "30/12/26, 11:34",
+        "flags": [],
+        "id": "t2",
+        "original": "Let me check and confirm.",
+        "original_speaker": "B"
+      }
+    ],
+    "usage": {
+      "input_tokens": 2355,
+      "output_tokens": 397,
+      "audio_seconds": 0,
+      "usd": 0.00434,
+      "seconds": 7.37,
+      "runs": 1,
+      "model": "claude-haiku-4-5-20251001"
+    },
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 2,
+      "goal": "Obtain a tracking number for an order",
+      "topics": [
+        "Order tracking"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "1",
+          "reason": "Generic response without identifying the specific order or customer context. No attempt to understand which order or account is referenced.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "The team response is clear and consistent, though brief. The customer's question is stated clearly in Hindi.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            },
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No product, outcome or domain claims made in observable language.",
+          "evidence": [],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "1",
+          "reason": "The key question about tracking number availability is left open. Team says they will check and confirm, but provides no answer.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            },
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No recommendation or rationale offered; this is a factual lookup task.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "2",
+          "reason": "Suggests a partial next step (checking) but does not specify timing, format of response, or confirm the action will be completed.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Question",
+          "severity": "normal",
+          "title": "Tracking number for order not provided",
+          "reason": "Customer asked for a tracking number. Team acknowledged the request but did not provide the number or a concrete timeline for delivery.",
+          "action": "Confirm the order details, retrieve the tracking number if issued, and provide it to the customer or explain if it is not yet available. State when the customer can expect the information.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+            },
+            {
+              "id": "t2",
+              "quote": "Let me check and confirm."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "क्या इस ऑर्डर का ट्रैकिंग नंबर मिलेगा?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "Let me check and confirm."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 40
+    },
+    "draft": null
+  },
+  {
+    "file": "chat.png",
+    "seconds": 10.02,
+    "duplicate_opened": true,
+    "partial": true,
+    "turns": [
+      {
+        "speaker": "Left",
+        "role": "customer",
+        "text": "What is the price?",
+        "stamp": "10:42",
+        "flags": [],
+        "image": 0,
+        "region": [
+          30,
+          130
+        ],
+        "id": "t1",
+        "original": "What is the price?",
+        "original_speaker": "Left"
+      },
+      {
+        "speaker": "Right",
+        "role": "team",
+        "text": "We will confirm tomorrow.",
+        "stamp": "10:45",
+        "flags": [],
+        "image": 0,
+        "region": [
+          150,
+          260
+        ],
+        "id": "t2",
+        "original": "We will confirm tomorrow.",
+        "original_speaker": "Right"
+      }
+    ],
+    "usage": {
+      "input_tokens": 3206,
+      "output_tokens": 435,
+      "audio_seconds": 0,
+      "usd": 0.005381,
+      "seconds": 6.550000000000001,
+      "runs": 2,
+      "model": "claude-haiku-4-5-20251001"
+    },
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 2,
+      "goal": "Confirm pricing for an inquiry",
+      "topics": [
+        "Pricing"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "What is the price?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "NO",
+          "reason": "Insufficient context or unconfirmed role. Review source before scoring.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will confirm tomorrow."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "The response is clear and consistent but lacks detail about what will be confirmed or how.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will confirm tomorrow."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No product claims or risky assertions present in the exchange.",
+          "evidence": [],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "NO",
+          "reason": "Insufficient context or unconfirmed role. Review source before scoring.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "What is the price?"
+            },
+            {
+              "id": "t2",
+              "quote": "We will confirm tomorrow."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "NO",
+          "reason": "No recommendation or rationale offered; insufficient context to assess fit or justification.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "3",
+          "reason": "A timing commitment (tomorrow) is specified, but the responsible party and exact action remain unclear.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will confirm tomorrow."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Question",
+          "severity": "high",
+          "title": "Check for a reply outside this excerpt",
+          "reason": "No clear answer is visible here. The source is incomplete.",
+          "action": "Provide the price or confirm timeline and responsible party for delivery.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "What is the price?"
+            },
+            {
+              "id": "t2",
+              "quote": "We will confirm tomorrow."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "What is the price?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "We will confirm tomorrow."
+        }
+      ],
+      "references": [],
+      "coverage": 31.2,
+      "score": null
+    },
+    "draft": null
+  },
+  {
+    "file": "support.wav",
+    "seconds": 18.61,
+    "duplicate_opened": true,
+    "partial": false,
+    "turns": [
+      {
+        "speaker": "Speaker 1",
+        "role": "customer",
+        "text": "When will my order arrive?",
+        "stamp": "00:00",
+        "flags": [],
+        "start": 0.0,
+        "end": 2.0,
+        "id": "t1",
+        "original": "When will my order arrive?",
+        "original_speaker": "Speaker 1"
+      },
+      {
+        "speaker": "Speaker 2",
+        "role": "team",
+        "text": "We will deliver your order tomorrow.",
+        "stamp": "00:02",
+        "flags": [],
+        "start": 2.13,
+        "end": 4.13,
+        "id": "t2",
+        "original": "We will deliver your order tomorrow.",
+        "original_speaker": "Speaker 2"
+      }
+    ],
+    "usage": {
+      "input_tokens": 2327,
+      "output_tokens": 322,
+      "audio_seconds": 5.19,
+      "usd": 0.003937,
+      "seconds": 11.780000000000001,
+      "runs": 2,
+      "asr": "Local multilingual ASR",
+      "model": "claude-haiku-4-5-20251001"
+    },
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 2,
+      "goal": "Learn when the customer's order will arrive",
+      "topics": [
+        "Logistics",
+        "Delivery timing"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "When will my order arrive?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "4",
+          "reason": "Agent directly addresses the customer's stated need to know order arrival time",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "When will my order arrive?"
+            },
+            {
+              "id": "t2",
+              "quote": "We will deliver your order tomorrow."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 25
+        },
+        {
+          "key": "clarity",
+          "rating": "4",
+          "reason": "Agent provides a clear, specific, and unambiguous answer: delivery tomorrow",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will deliver your order tomorrow."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "Delivery commitment is a routine logistics statement, not a product guarantee or risky claim requiring qualification",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will deliver your order tomorrow."
+            }
+          ],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "4",
+          "reason": "Agent directly answers the customer's only question with a concrete delivery date",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "When will my order arrive?"
+            },
+            {
+              "id": "t2",
+              "quote": "We will deliver your order tomorrow."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 10
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No recommendation or rationale is applicable to a straightforward logistics query",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 20
+        },
+        {
+          "key": "next",
+          "rating": "4",
+          "reason": "Clear next step specified: delivery tomorrow. Customer knows what to expect and when",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "We will deliver your order tomorrow."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "When will my order arrive?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "We will deliver your order tomorrow."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 100
+    },
+    "draft": {
+      "options": [
+        {
+          "id": "t1",
+          "label": "Your question or concern",
+          "text": "When will my order arrive?"
+        },
+        {
+          "id": "t2",
+          "label": "Team response",
+          "text": "We will deliver your order tomorrow."
+        }
+      ],
+      "selected": [
+        "t1",
+        "t2"
+      ],
+      "greeting": "Namaste",
+      "state": "unreviewed",
+      "version": 2
+    }
+  }
+]

@@ -1152,6 +1152,9 @@ time {
   gap: 18px;
   margin-bottom: 14px;
 }
+.summary .sampleAnalysis {
+  margin-left: auto;
+}
 .score {
   min-width: 75px;
   display: flex;

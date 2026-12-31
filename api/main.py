@@ -22,7 +22,7 @@ from sqlalchemy import select
 
 load_dotenv(encoding="utf-8-sig")
 from . import demo, ingest, store
-from .evaluate import RUBRIC, draft_for, evaluate, render
+from .evaluate import LOCAL_ENGINE, RUBRIC, draft_for, evaluate, render
 from .providers import SourceError, Strict, enabled
 
 KEY = (os.getenv("WORKSPACE_KEY") or "").strip()
@@ -297,7 +297,7 @@ class Edit(Strict):
 
 class Change(Strict):
     revision: int
-    op: Literal["source", "evaluate", "retry", "follow", "finding", "edit", "approve"]
+    op: Literal["source", "evaluate", "analyze_sample", "retry", "follow", "finding", "edit", "approve"]
     turns: list[Edit] | None = Field(default=None, max_length=500)
     member: str = Field(default="", max_length=64)
     partial: bool = False
@@ -307,6 +307,13 @@ class Change(Strict):
     index: int = 0
     selected: list[str] = Field(default_factory=list, max_length=500)
     greeting: Literal["Hello", "Namaste", "Hi"] = "Namaste"
+
+
+def archive_version(c):
+    c["archive"].insert(
+        0, {k: c[k] for k in ["version", "report", "draft", "turns", "member", "partial"]}
+    )
+    c["version"] += 1
 
 
 def correct(c, p):
@@ -328,10 +335,7 @@ def correct(c, p):
     if p.member and not any(t.role == "team" for t in p.turns):
         raise SourceError("Mark at least one team turn to confirm a team member.")
     if c["report"] or turns != c["turns"] or p.member != c["member"] or p.partial != c["partial"]:
-        c["archive"].insert(
-            0, {k: c[k] for k in ["version", "report", "draft", "turns", "member", "partial"]}
-        )
-        c["version"] += 1
+        archive_version(c)
     c.update(
         turns=turns,
         member=p.member,
@@ -356,17 +360,28 @@ def change(cid: str, space: Space, p: Change, background: BackgroundTasks):
         raise HTTPException(409, "Case changed. Reload before editing.")
     if p.op == "source":
         correct(c, p)
-    elif p.op in ("evaluate", "retry"):
+    elif p.op in ("evaluate", "analyze_sample", "retry"):
+        if p.op == "analyze_sample":
+            if (
+                not enabled()
+                or not c["sample"]
+                or c["status"] != "ready"
+                or (c["report"] or {}).get("engine") != LOCAL_ENGINE
+            ):
+                raise SourceError("Only a local sample preview can be analyzed this way.")
+            archive_version(c)
+            c.update(report=None, draft=None)
+            store.event(c, "Sample preview archived · previous approval retired")
         if p.op == "evaluate" and (c["status"] != "review" or not c["turns"]):
             raise SourceError("Review the source first.")
         if p.op == "evaluate" and p.turns is not None:
             correct(c, p)
         if p.op == "retry" and c["status"] != "failed":
             raise SourceError("Nothing to retry.")
-        step = "report" if p.op == "evaluate" else c["retry"]
+        step = c["retry"] if p.op == "retry" else "report"
         allow_work(space, len(c["files"]) if step == "source" else 1)
         c.update(status="processing", error="")
-        store.event(c, "Source confirmed · evaluating" if p.op == "evaluate" else "Retry started")
+        store.event(c, "Retry started" if p.op == "retry" else "Source confirmed · evaluating")
         background.add_task(process, space, cid, step)
     elif p.op == "follow":
         c.update(action=p.action, owner=p.owner, note=p.note)

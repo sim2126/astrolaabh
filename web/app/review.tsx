@@ -472,7 +472,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                       />
                     ) : (
                       <>
-                        <div className="summary row">
+                        <div className="summary row wrap">
                           <div className="score">
                             <strong>{r.score ?? "—"}</strong>
                             {r.score !== null && <small>/100</small>}
@@ -484,9 +484,23 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                                 : "Interaction quality"}
                             </h3>
                             <small>
-                              {r.coverage}% coverage · {r.engine}
+                              {r.coverage}% coverage ·{" "}
+                              {r.engine.startsWith("claude-haiku-4-5")
+                                ? "Claude Haiku 4.5"
+                                : r.engine}
                             </small>
                           </div>
+                          {c.sample &&
+                            index.claude &&
+                            r.engine.startsWith("Local rubric") && (
+                              <button
+                                className="btn small sampleAnalysis"
+                                disabled={busy || editing}
+                                onClick={() => dialog("analyze_sample")}
+                              >
+                                Run with Claude <ArrowRight size={14} />
+                              </button>
+                            )}
                         </div>
                         <details className="breakdown">
                           <summary>
@@ -632,6 +646,43 @@ export default function Review({ id, index, back, refresh, say }: Props) {
           )}
         </>
       )}
+      {popup === "analyze_sample" && (
+        <Modal title="Analyze this sample with Claude?" close={close}>
+          <div className="stack">
+            <p>
+              Check the speakers and wording first. Claude will receive the
+              transcript and generate a fresh report.
+            </p>
+            <p>
+              The current preview and any draft will move to History. A new
+              customer draft needs separate approval.
+            </p>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="row end wrap">
+              <button
+                type="button"
+                className="btn"
+                onClick={close}
+                disabled={busy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => doAction("analyze_sample")}
+                disabled={busy}
+              >
+                Confirm &amp; analyze <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {popup === "roles" && (
         <Modal title="Confirm speaker roles" close={close}>
           <form
@@ -704,6 +755,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
         <Modal title="Case history" close={close}>
           <div className="stack">
             <small>
+              {r && <>{r.engine} · </>}
               {c.usage.seconds.toFixed(2)}s processing · {c.usage.input_tokens}{" "}
               input / {c.usage.output_tokens} output tokens ·{" "}
               {(c.usage.audio_seconds / 60).toFixed(2)} min audio ·{" "}

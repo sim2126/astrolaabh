@@ -90,6 +90,56 @@ def test_unknown_role_and_partial():
     assert "visible" in q["reason"] and "ignored" not in q["reason"]
 
 
+def test_unanswered_question_needs_a_customer_question_as_evidence():
+    from api.evaluate import Issue
+
+    c = next(demo.examples())
+    a = local(c["turns"], False, c["kind"])
+    a.questions = ["t1", "t2"]
+    finding = Issue(
+        category="Question",
+        severity="normal",
+        title="Check reply",
+        reason="Verification needed",
+        action="Review",
+        ids=["t2"],
+    )
+    a.findings = [finding]
+    report = finalize(a, c)
+    assert [q["id"] for q in report["questions"]] == ["t1"]
+    assert not any(f["category"] == "Question" for f in report["findings"])
+    finding.ids = ["t1", "t2"]
+    assert any(f["category"] == "Question" for f in finalize(a, c)["findings"])
+
+
+def test_analyze_preview_once_with_approval_retired(client, monkeypatch):
+    import api.evaluate as assessor
+
+    client.headers["X-Demo"] = "d" * 32
+    monkeypatch.setenv("SEED_DEMOS", "1")
+    client.get("/cases").raise_for_status()
+    path = "/cases/sample-0"
+    c = client.get(path).json()
+    c = patch(client, c, "approve").raise_for_status().json()
+    assert patch(client, c, "analyze_sample").status_code == 422
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "synthetic")
+
+    def respond(schema, prompt, content, meter):
+        meter["model"] = "test-model"
+        return local(c["turns"], c["partial"], c["kind"])
+
+    monkeypatch.setattr(assessor, "claude", respond)
+    patch(client, c, "analyze_sample").raise_for_status()
+    fresh = client.get(path).json()
+    assert fresh["status"] == "ready" and fresh["report"]["engine"] == "test-model"
+    assert fresh["archive"][0]["draft"]["state"] == "approved"
+    assert fresh["draft"]["state"] == "unreviewed" and fresh["version"] == c["version"] + 1
+    assert client.get(path + "/copy/email", params={"revision": fresh["revision"]}).status_code == 409
+    assert patch(client, fresh, "analyze_sample").status_code == 422
+    uploaded = post(client).raise_for_status().json()
+    assert patch(client, uploaded, "analyze_sample").status_code == 422
+
+
 def test_duplicate_followup_concurrency_delete(client):
     c = post(client).json()
     assert post(client).json()["duplicate"]
@@ -233,7 +283,32 @@ def test_only_explicit_analysis_calls_provider(monkeypatch):
 
     monkeypatch.setattr(assessor, "claude", respond)
     assert assessor.evaluate(c)["engine"] == "test-model"
-    assert calls == [assessor.Assessment]
+    assert calls == [assessor.assessment_schema(tuple(sorted(t["id"] for t in c["turns"])))]
+
+
+def test_provider_schema_restricts_ids_to_current_source():
+    from pydantic import ValidationError
+
+    from api.evaluate import assessment_schema
+
+    c = next(demo.examples())
+    values = local(c["turns"], c["partial"], c["kind"]).model_dump()
+    schema = assessment_schema(tuple(t["id"] for t in c["turns"]))
+    assert schema.model_validate(values).questions == ["t1"]
+    for invalid in (["t1: explanation"], ["t500"]):
+        with pytest.raises(ValidationError):
+            schema.model_validate({**values, "questions": invalid})
+    values["excerpts"][0]["id"] = "t9"
+    with pytest.raises(ValidationError):
+        schema.model_validate(values)
+    assert (
+        len(
+            assessment_schema(tuple(f"t{i + 1}" for i in range(500))).model_json_schema()["$defs"][
+                "TurnID"
+            ]["enum"]
+        )
+        == 500
+    )
 
 
 def test_deepgram_contract(monkeypatch):

@@ -2,6 +2,7 @@ import { test, expect, Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 const dest = "../docs/screens";
+const liveClaude = process.env.TEST_CLAUDE === "yes";
 mkdirSync(dest, { recursive: true });
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
@@ -9,6 +10,37 @@ async function fits(p: Page) {
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
+}
+async function checkEngine(p: Page) {
+  if (liveClaude)
+    await expect(p.locator(".summary")).toContainText("Claude Haiku 4.5", {
+      timeout: 75000,
+    });
+}
+if (liveClaude) {
+  test("confirm a sample and obtain a paid Claude report with usage", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .locator("main")
+      .getByText("Ruby authenticity check", { exact: true })
+      .click();
+    await expect(page.locator(".summary")).toContainText("Local rubric");
+    await button(page, "Run with Claude").click();
+    await button(page, "Confirm & analyze").click();
+    await checkEngine(page);
+    await expect(button(page, "Run with Claude")).toHaveCount(0);
+    await expect(
+      page.getByText("Check an outcome guarantee", { exact: true }),
+    ).toBeVisible();
+    await fits(page);
+    await page.screenshot({ path: dest + "/claude.png" });
+    await button(page, "History").click();
+    await expect(page.getByRole("dialog")).toContainText(
+      /claude-haiku-4-5.*[1-9]\d* input \/ [1-9]\d* output tokens/,
+    );
+  });
 }
 test("evidence, correction, approval and reload", async ({ page }) => {
   const errors: string[] = [];
@@ -56,6 +88,7 @@ test("evidence, correction, approval and reload", async ({ page }) => {
   await expect(page.getByText(/Previous draft retired/)).toBeVisible();
   await expect(button(page, "Copy approved")).toHaveCount(0);
   await button(page, "Confirm & analyze").click();
+  await checkEngine(page);
   await expect(
     page.getByRole("heading", { name: "Interaction quality" }),
   ).toBeVisible();
@@ -140,6 +173,7 @@ test("a phone can run a new analysis with the built-in file, without a login", a
   );
   await fits(page);
   await button(page, "Run analysis").click();
+  await checkEngine(page);
   await expect(page.getByText("Score breakdown", { exact: false })).toBeVisible(
     { timeout: 65000 },
   );
@@ -192,12 +226,21 @@ for (const [label, file, customer, team] of [
     await button(page, "Save source").click();
     await expect(button(page, "Edit source")).toBeVisible();
     await button(page, "Confirm & analyze").click();
+    await checkEngine(page);
     await expect(
       page.getByText("Score breakdown", { exact: false }),
     ).toBeVisible({ timeout: 50000 });
     if (label !== "WhatsApp") {
       await button(page, "Customer draft").click();
       await expect(page.locator(".preview")).toContainText("Thank you");
+      if (label === "Google Meet") {
+        await expect(page.locator(".preview")).toContainText("emerald");
+        await button(page, "Approve draft").click();
+        await button(page, "Copy approved").click();
+        await expect
+          .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+          .toContain("emerald");
+      }
     }
     await button(page, "History").click();
     await button(page, "Delete case").click();

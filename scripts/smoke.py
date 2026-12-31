@@ -58,7 +58,9 @@ def submit(name, channel, body, mime):
             for i, t in enumerate(c["turns"])
         ]
         c = (
-            client.patch(path, json=dict(op="source", revision=c["revision"], turns=edits))
+            client.patch(
+                path, json=dict(op="source", revision=c["revision"], turns=edits, partial=c["partial"])
+            )
             .raise_for_status()
             .json()
         )
@@ -73,6 +75,7 @@ def submit(name, channel, body, mime):
             file=name,
             seconds=round(monotonic() - started, 2),
             duplicate_opened=True,
+            partial=c["partial"],
             turns=c["turns"],
             usage=c["usage"],
             report=c["report"],
