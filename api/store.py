@@ -1,4 +1,4 @@
-"""Single-workspace demo with per-browser sandboxed examples and private binary objects."""
+"""Per-browser workspaces with scoped cases and private media, plus a separate owner space."""
 
 import os
 from datetime import datetime, timezone

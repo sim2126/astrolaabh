@@ -167,6 +167,75 @@ def test_isolation(client, monkeypatch):
     assert client.get("/cases/" + c["id"], headers={"Authorization": "Bearer " + "k" * 32}).is_success
 
 
+def test_passwordless_upload_isolation(client, monkeypatch):
+    monkeypatch.setattr(main, "KEY", "k" * 32)
+    body = Path("web/public/examples/certificate.txt").read_bytes()
+    client.headers["X-Demo"] = "a" * 32
+    c = post(client, body, synthetic=True).raise_for_status().json()
+    path = "/cases/" + c["id"]
+    assert not c["sample"] and c["synthetic"] and len(c["turns"]) == 5
+    index = client.get("/cases").json()
+    assert not index["locked"] and not index["private"] and index["cases"][0]["sample"]
+    assert client.get(path + "/media/0").content == body
+    edits = [
+        dict(
+            id=t["id"],
+            role="customer" if t["speaker"] == "Customer" else "team",
+            speaker=t["speaker"],
+            text=t["text"],
+        )
+        for t in c["turns"]
+    ]
+    patch(client, c, "evaluate", turns=edits).raise_for_status()
+    evaluated = client.get(path).json()
+    assert evaluated["status"] == "ready" and evaluated["report"]["findings"]
+    client.headers["X-Demo"] = "b" * 32
+    for suffix in ("", "/media/0", "/copy/email?revision=1"):
+        assert client.get(path + suffix).status_code == 404
+    assert patch(client, evaluated, "follow", owner="Other").status_code == 404
+    assert client.delete(path).status_code == 404
+    second = post(client, body).raise_for_status().json()
+    assert not second.get("duplicate") and second["status"] == "review"
+    assert client.delete(path).is_success
+    client.headers["X-Demo"] = "a" * 32
+    assert client.get(path).json() == evaluated
+    assert client.delete(path).is_success
+
+
+def test_public_burst_recovers(monkeypatch):
+    from collections import deque
+
+    from fastapi import HTTPException
+
+    monkeypatch.setattr(main, "recent_work", deque())
+    monkeypatch.setattr(main.time, "monotonic", lambda: 100)
+    main.allow_work("a", 60)
+    with pytest.raises(HTTPException) as error:
+        main.allow_work("b")
+    assert error.value.status_code == 429
+    monkeypatch.setattr(main.time, "monotonic", lambda: 161)
+    main.allow_work("b")
+
+
+def test_only_explicit_analysis_calls_provider(monkeypatch):
+    import api.evaluate as assessor
+
+    calls = []
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "synthetic")
+    examples = list(demo.examples())
+    assert all(c["usage"]["input_tokens"] == 0 for c in examples)
+    c = examples[0]
+
+    def respond(schema, prompt, content, meter):
+        calls.append(schema)
+        meter["model"] = "test-model"
+        return local(c["turns"], c["partial"], c["kind"])
+
+    monkeypatch.setattr(assessor, "claude", respond)
+    assert assessor.evaluate(c)["engine"] == "test-model"
+    assert calls == [assessor.Assessment]
+
+
 def test_deepgram_contract(monkeypatch):
     def response(*args, **kwargs):
         assert kwargs["params"]["language"] == "multi" and kwargs["params"]["diarize_model"] == "latest"

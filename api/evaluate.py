@@ -59,7 +59,7 @@ UNSAFE = re.compile(
 
 
 class Criterion(Strict):
-    key: str
+    key: Literal["needs", "clarity", "claims", "answers", "rationale", "next"]
     rating: Literal["0", "1", "2", "3", "4", "NA", "NO"]
     reason: str = Field(min_length=1)
     ids: list[str]
@@ -440,9 +440,9 @@ def finalize(a, case):
     )
 
 
-def evaluate(case):
+def evaluate(case, *, preview=False):
     rows = case["turns"]
-    if case["sample"] or not enabled():
+    if preview or not enabled():
         assessment = local(rows, case["partial"], case["kind"])
         engine = "Local rubric · provisional"
     else:

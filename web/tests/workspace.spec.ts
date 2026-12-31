@@ -1,7 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
-import { readFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
-const hosted = !!process.env.TEST_URL;
 const dest = "../docs/screens";
 mkdirSync(dest, { recursive: true });
 const button = (p: Page, name: string) =>
@@ -119,6 +118,39 @@ test("mobile navigation, evidence and filters", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 620 });
   await fits(page);
 });
+test("a phone can run a new analysis with the built-in file, without a login", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await button(page, "New analysis").click();
+  const modal = page.getByRole("dialog");
+  await expect(page.getByLabel("Reviewer key")).toHaveCount(0);
+  await button(page, "Chat export").click();
+  await expect(modal.getByLabel("Case title")).toHaveValue(
+    "Synthetic · Ruby certification",
+  );
+  await fits(page);
+  await modal.getByRole("checkbox", { name: /permission/ }).check();
+  await button(page, "Review source").click();
+  await button(page, "Confirm & analyze").click();
+  await expect(page.getByLabel("Confirm role for Advisor")).toHaveValue("team");
+  await expect(page.getByLabel("Confirm role for Customer")).toHaveValue(
+    "customer",
+  );
+  await fits(page);
+  await button(page, "Run analysis").click();
+  await expect(page.getByText("Score breakdown", { exact: false })).toBeVisible(
+    { timeout: 65000 },
+  );
+  await fits(page);
+  await button(page, "History").click();
+  await button(page, "Delete case").click();
+  await button(page, "Delete permanently").click();
+  await expect(
+    page.getByRole("heading", { name: "Today", exact: true }),
+  ).toBeVisible();
+});
 for (const [label, file, customer, team] of [
   ["WhatsApp", "04-reference.txt", "Customer", "Team"],
   ["WhatsApp", "20-chat.png", "Left", "Right"],
@@ -127,19 +159,16 @@ for (const [label, file, customer, team] of [
   ["Recording", "23-noisy.m4a", "", ""],
 ]) {
   test("new upload " + file, async ({ page }) => {
-    test.skip(hosted && process.env.TEST_PRIVATE !== "yes");
+    if (file === "04-reference.txt")
+      await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/");
     await button(page, "New analysis").click();
-    if (hosted) {
-      await page
-        .getByLabel("Reviewer key")
-        .fill(readFileSync("../.local/reviewer-key.txt", "utf8").trim());
-      await button(page, "Unlock workspace").click();
-    }
+    await expect(page.getByLabel("Reviewer key")).toHaveCount(0);
     const modal = page.getByRole("dialog");
     await modal.getByRole("button", { name: label }).click();
     await modal.getByLabel("Choose files").setInputFiles("../samples/" + file);
     await modal.getByLabel("Case title").fill("Synthetic QA " + file);
+    await expect(button(page, "Review source")).toBeInViewport({ ratio: 1 });
     await modal.getByRole("checkbox", { name: /permission/ }).check();
     await button(page, "Review source").click();
     await expect(

@@ -399,7 +399,11 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                       <button
                         disabled={busy}
                         className="btn primary"
-                        onClick={() => doAction("evaluate")}
+                        onClick={() =>
+                          c.turns.every((t) => t.role === "unknown")
+                            ? dialog("roles")
+                            : doAction("evaluate")
+                        }
                       >
                         Confirm & analyze <ArrowRight size={15} />
                       </button>
@@ -627,6 +631,74 @@ export default function Review({ id, index, back, refresh, say }: Props) {
             </>
           )}
         </>
+      )}
+      {popup === "roles" && (
+        <Modal title="Confirm speaker roles" close={close}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const values = new FormData(e.currentTarget);
+              const speakers = [...new Set(c.turns.map((t) => t.speaker))];
+              doAction("evaluate", {
+                member: c.member,
+                partial: c.partial,
+                turns: c.turns.map(({ id, speaker, text }) => ({
+                  id,
+                  speaker,
+                  text,
+                  role: values.get("role" + speakers.indexOf(speaker)),
+                })),
+              });
+            }}
+          >
+            <p>
+              Check who said what before scoring. Leave a role unconfirmed if
+              you’re unsure. This may limit the score and draft.
+            </p>
+            {[...new Set(c.turns.map((t) => t.speaker))].map((speaker, i) => (
+              <label key={speaker}>
+                {speaker}
+                <select
+                  name={"role" + i}
+                  aria-label={"Confirm role for " + speaker}
+                  defaultValue={
+                    /^customer$/i.test(speaker)
+                      ? "customer"
+                      : /^(team|advisor)$/i.test(speaker)
+                        ? "team"
+                        : "unknown"
+                  }
+                >
+                  <option value="unknown">Unconfirmed</option>
+                  <option value="customer">Customer</option>
+                  <option value="team">Team</option>
+                </select>
+              </label>
+            ))}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="row end wrap">
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={() => {
+                  close();
+                  edit(true);
+                }}
+              >
+                Edit individual turns
+              </button>
+              <button className="btn primary" disabled={busy}>
+                Run analysis <ArrowRight size={15} />
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
       {popup === "history" && (
         <Modal title="Case history" close={close}>

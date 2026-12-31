@@ -2,7 +2,7 @@
 
 [Open the demo](https://astrolaabh-seven.vercel.app) · [Watch the walkthrough](docs/walkthrough.mp4) · [Founder note](docs/pilot.md) · [Test report](docs/evaluation.md) · [Rubric](docs/rubric.md)
 
-A shared workspace for checking customer conversations, acting on open questions and approving source-backed call recaps. Start on **Today**. Select a case, open a finding and follow the quotation to the original turn. Each score has a rationale, evidence and a visible coverage limit.
+A workspace for checking customer conversations, acting on open questions and approving source-backed call recaps. Start on **Today**. Select a case, open a finding and follow the quotation to the original turn. Each score has a rationale, evidence and a visible coverage limit.
 
 ![A priority queue of synthetic conversations](docs/screens/today.png)
 
@@ -14,7 +14,9 @@ A shared workspace for checking customer conversations, acting on open questions
 4. Review the new draft, adjust the greeting or included source passages, approve, reload, then copy either format. The server checks the revision again. There is no send action.
 5. In **Follow-up**, assign a reviewer and record a note. Resolve or reopen an individual finding separately. Use **Insights** to see repeated concerns by channel, date and confirmed team member. Hide samples when inspecting a real pilot.
 
-The public URL opens an isolated practice workspace per browser profile. **New analysis** unlocks the separate, shared reviewer workspace with a private access key. Obtain it from the project owner through a secure channel. This is different from any vendor credential. The local loopback setup accepts uploads without a key by default.
+**No login or reviewer key is required.** To test a fresh input, select **New analysis** → **Chat export**, confirm permission and choose **Review source**. Check the messages and select **Confirm & analyze**. Verify the suggested roles and select **Run analysis**. The screenshot, support call and Meet transcript options also upload real synthetic files. Each one passes through the same workflow as a file selected from disk.
+
+Cases are stored on the server and linked to this browser profile. Delete a case in **History** before clearing site data or closing a private browsing session. Sending someone the site URL opens their own workspace. A person using your browser profile can access your cases.
 
 ### New inputs
 
@@ -32,7 +34,7 @@ Try the [guarantee chat](samples/03-guarantee.txt), [cropped export](samples/06-
 ## What runs
 
 - **Verified on the hosted build** — Vercel serves a Next.js static export. FastAPI on Railway accepts uploads directly and stores private cases and media in PostgreSQL. Local Tesseract reads screenshots. A local multilingual speech model and speaker clustering process recordings. A transparent, conservative rule set produces provisional reports and extracts. The seeded cases use this same local evaluation path.
-- **Credential-dependent** — set `ANTHROPIC_API_KEY` on the server to use Claude vision and structured evaluation for non-sample uploads. [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) are parsed into Pydantic models. The installed SDK was tested with an offline HTTP transport. No paid model response is claimed. The initial deployment had no provider keys.
+- **Credential-dependent** — set `ANTHROPIC_API_KEY` on the server for Claude vision and structured evaluation. Loading precomputed previews does not call a paid provider. Fresh analyses and re-evaluations use the configured provider, including files chosen from the example buttons. [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) are parsed into Pydantic models. The report shows the actual engine and **History** lists token use. The initial deployment used local processing.
 - **Optional** — `DEEPGRAM_API_KEY` selects [Nova-3 multilingual](https://developers.deepgram.com/docs/nova-3-language-prompting) and [diarization](https://developers.deepgram.com/docs/diarization) for recordings. Absent a key, the CPU models run on the API host. No OpenAI API calls or API credits are used. A configured provider failure is surfaced for retry.
 - **Proposed** — live meeting capture, WhatsApp webhooks, verified commercial catalog, automatic escalation, multi-tenant access and production retention controls. The demonstration imports authorized artifacts only.
 
@@ -61,12 +63,12 @@ npm --prefix web run build
 npm --prefix web test
 ```
 
-The browser suite expects running local services, Chrome and a **fresh disposable** workspace. It edits synthetic cases and deletes its own uploads. Use a new `DATA_DIR` and unset `DATABASE_URL` for that run. The benchmark forces a temporary database and no vendor keys. Its optional `--providers` switch enables configured services and may incur charges. See [results and limitations](docs/evaluation.md).
+The browser suite expects running services and Chrome. It uses fresh browser profiles, edits synthetic cases and deletes its own uploads. Use a new `DATA_DIR` and unset `DATABASE_URL` for a local run. The benchmark forces a temporary database and no vendor keys. Its optional `--providers` switch enables configured services and may incur charges. The hosted smoke test `uv run python scripts/smoke.py --claude` explicitly checks paid text, vision and transcribed call processing for this deployment. See [results and limitations](docs/evaluation.md).
 
 ### Deploy with the CLIs
 
 1. Sign in using `npx --yes @railway/cli login` and `vercel login`. Create or link a dedicated Railway project. Add an empty service named `api` and a Postgres database. Generate an HTTPS domain targeting port 8000.
-2. Set the API's private variables `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `PORT=8000`, `WEB_ORIGIN` equal to the exact Vercel production origin, and a strong random `WORKSPACE_KEY` of at least 20 characters. Set any provider keys via Railway's private variables or the supplied stdin script after confirming the project with `npx --yes @railway/cli status`. Never put them in Vercel or Git.
+2. Set the API's private variables `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `PORT=8000`, `WEB_ORIGIN` equal to the exact Vercel production origin, and a strong random `WORKSPACE_KEY` of at least 20 characters. This last key protects the separate owner API workspace. Visitors never need it. Set provider keys via Railway's private variables or the supplied stdin script after confirming the project with `npx --yes @railway/cli status`. Never put them in Vercel or Git. Anyone with the site link can trigger paid inference while enabled.
 3. Run `.\scripts\deploy.ps1` from the linked root. It stages an allowlist and uses the Railway CLI. Check `/health`. The Docker build fetches CPU models and system OCR data. The bundled synthetic audio is the only committed media used at API runtime.
 4. Create the Vercel project, then run `.\scripts\publish.ps1 -ApiUrl https://YOUR-API-HOST -Scope YOUR-VERCEL-SCOPE`. The script builds the frontend with only the public API URL and deploys `web/out`. Update `WEB_ORIGIN` if the assigned alias differs. Use the production URL for the reviewer session.
 

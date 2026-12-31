@@ -1,7 +1,7 @@
 [
   {
     "file": "fresh.txt",
-    "seconds": 1.73,
+    "seconds": 1.88,
     "duplicate_opened": true,
     "turns": [
       {
@@ -160,7 +160,7 @@
   },
   {
     "file": "fresh.wav",
-    "seconds": 11.42,
+    "seconds": 10.73,
     "duplicate_opened": true,
     "turns": [
       {
@@ -205,7 +205,7 @@
       "output_tokens": 0,
       "audio_seconds": 8.04,
       "usd": 0.0,
-      "seconds": 7.24,
+      "seconds": 7.74,
       "runs": 2,
       "asr": "Local multilingual ASR"
     },

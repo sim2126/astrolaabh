@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import time
+from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock, Semaphore
@@ -29,6 +30,21 @@ ORIGIN = os.getenv("WEB_ORIGIN", "http://localhost:3000")
 slots = Semaphore(1)
 seed_lock = Lock()
 logger = logging.getLogger("uvicorn.error")
+burst_lock = Lock()
+recent_work: deque[float] = deque()
+
+
+def allow_work(space: str, units: int = 1):
+    """Bound automation bursts on the single public worker, including fresh browser IDs."""
+    if space == "private":
+        return
+    now = time.monotonic()
+    with burst_lock:
+        while recent_work and recent_work[0] <= now - 60:
+            recent_work.popleft()
+        if len(recent_work) + units > 60:
+            raise HTTPException(429, "Analysis is busy. Please try again in a minute.")
+        recent_work.extend([now] * units)
 
 
 @asynccontextmanager
@@ -83,17 +99,20 @@ async def invalid(request, err):
 
 def scope(request: Request):
     auth = request.headers.get("authorization", "")
-    if not KEY:
-        if request.client and request.client.host not in ["127.0.0.1", "::1", "localhost", "testclient"]:
-            raise HTTPException(403, "Set WORKSPACE_KEY for network access.")
-        return "private"
     if auth:
-        if not secrets.compare_digest(auth.encode(), ("Bearer " + KEY).encode()):
-            raise HTTPException(401, "Invalid reviewer key.")
+        if not KEY or not secrets.compare_digest(auth.encode(), ("Bearer " + KEY).encode()):
+            raise HTTPException(401, "Invalid owner credential.")
         return "private"
     sandbox = request.headers.get("x-demo", "")
+    if (
+        not KEY
+        and not sandbox
+        and request.client
+        and request.client.host in ["127.0.0.1", "::1", "localhost", "testclient"]
+    ):
+        return "private"
     if not re.fullmatch("[0-9a-f]{32}", sandbox):
-        raise HTTPException(401, "Open a reviewer session first.")
+        raise HTTPException(401, "Reload the app to start a browser workspace.")
     return "demo-" + hashlib.sha256(sandbox.encode()).hexdigest()
 
 
@@ -115,7 +134,6 @@ def summary(c):
                 "title",
                 "channel",
                 "kind",
-                "sample",
                 "status",
                 "action",
                 "owner",
@@ -125,6 +143,7 @@ def summary(c):
                 "version",
             ]
         },
+        "sample": c["sample"] or c.get("synthetic", False),
         "findings": [
             {k: f[k] for k in ["category", "title", "severity", "resolved"]}
             for f in report.get("findings", [])
@@ -147,7 +166,7 @@ def index(space: Space):
     return dict(
         cases=[summary(c) for c in cases],
         private=space == "private",
-        locked=bool(KEY),
+        locked=False,
         claude=enabled(),
         deepgram=bool(os.getenv("DEEPGRAM_API_KEY")),
         rubric=RUBRIC,
@@ -204,13 +223,13 @@ def upload(
     kind: Annotated[Literal["support", "sales", "consultation"], Form()],
     consent: Annotated[bool, Form()],
     partial: Annotated[bool, Form()] = False,
+    synthetic: Annotated[bool, Form()] = False,
 ):
-    if space != "private":
-        raise HTTPException(403, "Unlock uploads with the reviewer key.")
     if not consent or not title.strip():
         raise SourceError("Confirm authorization and enter a case title.")
     if not 1 <= len(files) <= 20:
         raise SourceError("Use one file or up to 20 images.")
+    allow_work(space, len(files))
     binaries = []
     extensions = []
     formats = set()
@@ -229,7 +248,9 @@ def upload(
     if len(formats) != 1 or ("images" not in formats and len(files) > 1):
         raise SourceError("Use one export, one call or a group of screenshots.")
     source = formats.pop()
-    c = store.new_case(title.strip(), channel, kind, source, partial or source == "images")
+    c = store.new_case(
+        title.strip(), channel, kind, source, partial or source == "images", synthetic=synthetic
+    )
     c["files"] = extensions
     digest = hashlib.sha256(f"{channel}:{kind}".encode())
     for raw in binaries:
@@ -338,9 +359,12 @@ def change(cid: str, space: Space, p: Change, background: BackgroundTasks):
     elif p.op in ("evaluate", "retry"):
         if p.op == "evaluate" and (c["status"] != "review" or not c["turns"]):
             raise SourceError("Review the source first.")
+        if p.op == "evaluate" and p.turns is not None:
+            correct(c, p)
         if p.op == "retry" and c["status"] != "failed":
             raise SourceError("Nothing to retry.")
         step = "report" if p.op == "evaluate" else c["retry"]
+        allow_work(space, len(c["files"]) if step == "source" else 1)
         c.update(status="processing", error="")
         store.event(c, "Source confirmed · evaluating" if p.op == "evaluate" else "Retry started")
         background.add_task(process, space, cid, step)

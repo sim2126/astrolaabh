@@ -11,7 +11,6 @@ import {
   X,
   PanelsTopLeft,
   Clock3,
-  LockKeyhole,
   ListFilter,
   Flag,
   MessageCircleQuestion,
@@ -23,8 +22,6 @@ import {
   ArrowUpDown,
   ChevronDown,
   ArrowRight,
-  LogOut,
-  BookOpen,
   ArrowUpRight,
 } from "lucide-react";
 import {
@@ -211,10 +208,8 @@ export default function App() {
     window.addEventListener("hashchange", hash);
     window.addEventListener("keydown", keyboard);
     hideSamples(localStorage.getItem("al-hide") === "true");
-    refresh().catch((e) => {
-      sessionStorage.removeItem("al-key");
-      fail(e.message);
-    });
+    sessionStorage.removeItem("al-key");
+    refresh().catch((e) => fail(e.message));
     return () => {
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("keydown", keyboard);
@@ -258,12 +253,6 @@ export default function App() {
   const active = cid ? (current?.channel === "whatsapp" ? 1 : 2) : page;
   const go = (id: string) => navigate("case/" + id);
   const close = () => show("");
-  const signout = () => {
-    sessionStorage.removeItem("al-key");
-    localStorage.removeItem("al-hide");
-    location.hash = "today";
-    location.reload();
-  };
   return (
     <div className="shell">
       {menu && (
@@ -321,37 +310,21 @@ export default function App() {
             <CircleHelp size={18} />
             Review guide
           </button>
-          {index.private && index.locked && (
-            <button onClick={signout}>
-              <LogOut size={16} />
-              Lock workspace
-            </button>
-          )}
           <button
             className="identity"
             onClick={() => {
               toggle(false);
-              show(index.private ? "guide" : "unlock");
+              show("guide");
             }}
           >
             <span className="avatar">
-              {index.private ? (
-                <ShieldCheck size={18} />
-              ) : (
-                <BookOpen size={18} />
-              )}
+              <ShieldCheck size={18} />
             </span>
             <span>
-              {index.private ? "Reviewer" : "Sample workspace"}
-              <small>
-                {index.private ? "Private workspace" : "Unlock uploads"}
-              </small>
+              Reviewer workspace
+              <small>This browser only</small>
             </span>
-            {index.private ? (
-              <ChevronRight size={15} />
-            ) : (
-              <LockKeyhole size={15} />
-            )}
+            <ChevronRight size={15} />
           </button>
         </div>
       </aside>
@@ -452,13 +425,11 @@ export default function App() {
           </main>
         )}
       </div>
-      {(modal === "new" || modal === "unlock") && (
+      {modal === "new" && (
         <Import
           index={index}
-          accessOnly={modal === "unlock"}
           initial={page === 2 ? "recording" : "whatsapp"}
           close={close}
-          refresh={refresh}
           done={(id, d) => {
             go(id);
             refresh();
@@ -492,8 +463,10 @@ export default function App() {
         <Modal title="Review guide" close={close}>
           <div className="stack guide">
             <p>
-              Use synthetic examples for practice. Only upload material you have
-              permission to process.
+              Select New analysis to upload an authorized file or try a
+              synthetic example. Cases stay linked to this browser profile.
+              Clearing site data removes your access. Delete files from History
+              first.
             </p>
             <h3>1. Check the source</h3>
             <p>
@@ -515,11 +488,12 @@ export default function App() {
             <p className="hint">
               {index.claude
                 ? "Claude enabled for uploads."
-                : "Claude key absent. Uploads use a provisional rules-based report."}{" "}
+                : "Uploads use local OCR and a provisional rules-based report."}{" "}
               {index.deepgram
                 ? "Diarization enabled."
                 : "Local speech recognition groups speakers provisionally. Confirm roles before scoring."}{" "}
-              Samples use local rules and synthetic references.
+              Preloaded previews use local rules. Files chosen in New analysis
+              run through the full pipeline.
             </p>
             <button
               className="btn primary"

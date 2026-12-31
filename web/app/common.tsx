@@ -63,8 +63,6 @@ export type Row = Base & {
   topics: string[];
 };
 export type Index = {
-  private: boolean;
-  locked: boolean;
   claude: boolean;
   deepgram: boolean;
   cases: Row[];
@@ -130,10 +128,7 @@ function headers() {
     demo = crypto.randomUUID().replaceAll("-", "");
     localStorage.setItem("al-demo", demo);
   }
-  const h = new Headers({ "X-Demo": demo });
-  const key = sessionStorage.getItem("al-key");
-  if (key) h.set("Authorization", "Bearer " + key);
-  return h;
+  return new Headers({ "X-Demo": demo });
 }
 export async function api<T>(
   url: string,

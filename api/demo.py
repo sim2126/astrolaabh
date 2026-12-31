@@ -85,7 +85,7 @@ def examples():
                 warnings=["Only an excerpt is available. Check for earlier or later messages."],
             )
         else:
-            c["report"] = evaluate(c)
+            c["report"] = evaluate(c, preview=True)
             if channel != "whatsapp":
                 c["draft"] = draft_for(c["report"])
         if i == 2:

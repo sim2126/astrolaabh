@@ -599,10 +599,9 @@ kbd {
 }
 .caseRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr) minmax(
-      85px,
-      0.36fr
-    ) 74px 14px;
+  grid-template-columns:
+    minmax(0, 1.28fr) minmax(0, 1fr) minmax(85px, 0.36fr)
+    74px 14px;
   align-items: center;
   gap: clamp(12px, 1.4vw, 24px);
   width: 100%;
@@ -862,6 +861,32 @@ body:has(dialog[open]) {
 }
 .drop small {
   font-weight: 410;
+}
+.importForm > .end {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-block: 10px;
+  margin-block: -5px -10px;
+  box-shadow: 0 -6px 8px white;
+}
+@media (max-height: 880px), (max-width: 760px) {
+  .modal:has(.importForm) {
+    padding-block: 16px;
+  }
+  .modal:has(.importForm) > .row:first-child {
+    margin-bottom: 12px;
+  }
+  .importForm {
+    gap: 11px;
+  }
+  .importForm .types button {
+    padding-block: 8px;
+  }
+  .importForm .drop {
+    padding-block: 11px;
+    gap: 4px;
+  }
 }
 .files {
   max-height: 110px;
