@@ -47,6 +47,7 @@ type Base = {
   channel: Channel;
   kind: string;
   sample: boolean;
+  synthetic?: boolean;
   status: string;
   action: string;
   owner: string;
@@ -178,22 +179,27 @@ export function useMedia(path: string) {
 }
 export function Mark() {
   return (
-    <svg width="36" height="36" viewBox="-21 -21 42 42" fill="none" aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => (
+    <svg
+      viewBox="0 0 40 40"
+      width="36"
+      height="36"
+      className="mark"
+      fill="none"
+      aria-hidden
+    >
+      {Array.from({ length: 8 }, (_, i) => (
         <path
-          d={i % 3 === 0 ? "M0 -20L0 -11" : "M0 -17L0 -12"}
-          strokeWidth={i % 3 === 0 ? 1.6 : 1.25}
           key={i}
-          transform={`rotate(${i * 15})`}
-          stroke="#A17F42"
-          strokeLinecap="round"
+          transform={`rotate(${i * 45} 20 20)`}
+          fill="currentColor"
+          fillOpacity={i % 2 ? 0.72 : 1}
+          d="M20 0.6 23.9 10 20 17 16.1 10Z"
         />
       ))}
       <path
-        d="M0 -13Q2 -2 13 0Q2 2 0 13Q-2 2 -13 0Q-2 -2 0 -13"
-        fill="#315B4B"
+        fill="currentColor"
+        d="m20 14 1.8 4.2L26 20l-4.2 1.8L20 26l-1.8-4.2L14 20l4.2-1.8z"
       />
-      <circle r="2.1" fill="#faf7eb" />
     </svg>
   );
 }
@@ -236,15 +242,17 @@ export function ChannelIcon({ channel }: { channel: Channel }) {
 }
 export function Status({ c }: { c: Base }) {
   let [Icon, label, cls] =
-    c.status === "processing"
-      ? ([LoaderCircle, "Processing", "pending"] as const)
-      : c.status === "failed"
-        ? ([AlertCircle, "Failed", "critical"] as const)
-        : c.action === "resolved"
-          ? ([Check, "Resolved", "resolved"] as const)
-          : c.action === "waiting"
-            ? ([Clock3, "Waiting", "waiting"] as const)
-            : ([CircleDashed, "Open", "open"] as const);
+    c.status === "review" && c.action !== "resolved"
+      ? ([AlertCircle, "Check source", "waiting"] as const)
+      : c.status === "processing"
+        ? ([LoaderCircle, "Processing", "pending"] as const)
+        : c.status === "failed"
+          ? ([AlertCircle, "Failed", "critical"] as const)
+          : c.action === "resolved"
+            ? ([Check, "Resolved", "resolved"] as const)
+            : c.action === "waiting"
+              ? ([Clock3, "Waiting", "waiting"] as const)
+              : ([CircleDashed, "Open", "open"] as const);
   return (
     <span className={"status " + cls}>
       <Icon size={14} />
@@ -277,7 +285,7 @@ export function Modal({
       }}
     >
       <div className="modal">
-        <div className="row apart">
+        <div className="row apart dialogHead">
           <h2>{title}</h2>
           <button aria-label="Close" onClick={close} className="icon">
             <X />

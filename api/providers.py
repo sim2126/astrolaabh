@@ -45,13 +45,11 @@ def claude(schema: type[Schema], prompt: str, content: list, meter: dict) -> Sch
             else:
                 meter["unpriced"] = True
             if not res.parsed_output:
-                raise SourceError("Claude returned an incomplete result. Check length and retry.")
+                raise SourceError("Incomplete analysis. Try a shorter conversation.")
             return res.parsed_output
     except anthropic.AuthenticationError:
-        raise SourceError("Claude authentication failed. Check the server key and retry.") from None
+        raise SourceError("Analysis is unavailable. Please contact the workspace owner.") from None
     except anthropic.RateLimitError:
-        raise SourceError("Claude rate limit reached. Wait a minute, then retry.") from None
+        raise SourceError("Analysis is busy. Wait a minute, then retry.") from None
     except (anthropic.APIError, ValueError):
-        raise SourceError(
-            "Claude could not return a valid result. Check model, credits or connection and retry."
-        ) from None
+        raise SourceError("We couldn't complete the analysis. Check the source and try again.") from None

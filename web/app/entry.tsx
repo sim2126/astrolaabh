@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { ArrowRight, UploadCloud, FileText, Check, X } from "lucide-react";
+import {
+  ArrowRight,
+  UploadCloud,
+  ImageIcon,
+  AudioLines,
+  FileText,
+  Check,
+  X,
+} from "lucide-react";
 import {
   api,
   ChannelIcon,
@@ -64,6 +72,7 @@ export function Import({
     );
   const wa = channel === "whatsapp",
     meet = channel === "meet";
+  const [dragging, drag] = useState(false);
   const [example, setExample] = useState("");
   async function selectExample(item: (typeof examples)[Channel][number]) {
     busy(true);
@@ -74,7 +83,7 @@ export function Import({
         throw new Error("Example unavailable. Please choose another file.");
       const data = await response.blob();
       set([new File([data], item.file, { type: data.type.split(";")[0] })]);
-      name("Synthetic · " + item.title);
+      name(item.title);
       type(item.kind);
       setExample(item.file);
     } catch (e) {
@@ -84,7 +93,7 @@ export function Import({
     }
   }
   function choose(list: FileList | null) {
-    if (!list) return;
+    if (!list?.length) return;
     const chosen = Array.from(list);
     set(chosen);
     if ((!title || example) && chosen[0])
@@ -142,21 +151,33 @@ export function Import({
         </div>
         {meet && (
           <p className="hint">
-            Import a consented test artifact. This fallback does not join
-            meetings or retrieve Google account data.
+            Import a transcript or recording from an authorized session. Live
+            meeting capture is unavailable.
           </p>
         )}
         <label
-          className="drop"
+          className={
+            "drop" +
+            (dragging ? " dragging" : "") +
+            (files.length ? " chosen" : "")
+          }
+          onDragEnter={() => drag(true)}
+          onDragLeave={() => drag(false)}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            choose(e.dataTransfer.files);
+            drag(false);
+            if (!pending) choose(e.dataTransfer.files);
           }}
         >
-          <UploadCloud size={25} />
+          <span className="uploadArt">
+            <i />
+            <i />
+            <UploadCloud size={23} />
+          </span>
           <strong>
-            Drop files here or <u>browse</u>
+            {files.length ? "Replace selection" : "Drop files here"} or{" "}
+            <u>browse files</u>
           </strong>
           <small>
             {wa
@@ -177,11 +198,14 @@ export function Import({
                 ? ".txt,.jpg,.jpeg,.png"
                 : (meet ? ".txt," : "") + ".mp3,.wav,.m4a,.mp4"
             }
-            onChange={(e) => choose(e.target.files)}
+            onChange={(e) => {
+              choose(e.target.files);
+              e.target.value = "";
+            }}
           />
         </label>
         <div className="row wrap examples">
-          <small>Try a synthetic file</small>
+          <small>Try a synthetic sample</small>
           {examples[channel].map((item) => (
             <button
               key={item.file}
@@ -191,7 +215,15 @@ export function Import({
               aria-pressed={example === item.file}
               onClick={() => selectExample(item)}
             >
-              {example === item.file && <Check size={13} />}
+              {example === item.file ? (
+                <Check size={14} />
+              ) : item.file.endsWith(".png") ? (
+                <ImageIcon size={14} />
+              ) : item.file.endsWith(".wav") ? (
+                <AudioLines size={14} />
+              ) : (
+                <FileText size={14} />
+              )}
               {item.label}
             </button>
           ))}
@@ -256,14 +288,10 @@ export function Import({
           upload and process this material for quality review.
           {meet && " This is a consented test session."}
         </label>
-        <small>
+        <small className="privacy">
           {index.claude
-            ? "Claude processes visible text and images after upload."
-            : "Local OCR and provisional rule-based assessment."}{" "}
-          {!wa &&
-            (index.deepgram
-              ? "Deepgram transcribes audio."
-              : "Local transcription with provisional speaker labels.")}{" "}
+            ? "Analysis uses an external AI service."
+            : "Offline mode · reports are provisional."}{" "}
           Files stay on the server until you delete the case.
         </small>
         {error && (
@@ -271,7 +299,7 @@ export function Import({
             {error}
           </p>
         )}
-        <div className="row end">
+        <div className="row end submitBar">
           <button className="btn" type="button" onClick={close}>
             Cancel
           </button>

@@ -1,7 +1,10 @@
+import json
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from . import store
-from .evaluate import draft_for, evaluate
+from .evaluate import LOCAL_ENGINE, draft_for, evaluate
 from .ingest import normalize, stamp, turn
 
 # Manually aligned to the bundled, synthetic speech fixture. Never applied to uploads.
@@ -61,6 +64,25 @@ EXAMPLES = [
 ]
 
 
+REPORTS_FILE = Path(__file__).with_name("sample_reports.json")
+REPORTS = json.loads(REPORTS_FILE.read_text(encoding="utf8")) if REPORTS_FILE.exists() else {}
+
+
+def attach_report(c):
+    """Only pristine bundled cases can reuse an assessment of the exact same input."""
+    if not c["sample"] or c["revision"] != 1 or c["status"] != "ready":
+        return False
+    if c["report"] and c["report"]["engine"] != LOCAL_ENGINE:
+        return False
+    bundled = REPORTS.get(c["id"])
+    if not bundled or any(c[key] != bundled[key] for key in ("turns", "kind", "channel", "partial")):
+        return False
+    c["report"] = deepcopy(bundled["report"])
+    if c["channel"] != "whatsapp":
+        c["draft"] = draft_for(c["report"])
+    return True
+
+
 def examples():
     for i, (title, channel, kind, lines, member) in enumerate(EXAMPLES):
         c = store.new_case(title, channel, kind, "audio" if i == 0 else "text", i == 4)
@@ -84,7 +106,7 @@ def examples():
                 status="review",
                 warnings=["Only an excerpt is available. Check for earlier or later messages."],
             )
-        else:
+        elif not attach_report(c):
             c["report"] = evaluate(c, preview=True)
             if channel != "whatsapp":
                 c["draft"] = draft_for(c["report"])

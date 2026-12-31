@@ -112,32 +112,42 @@ def test_unanswered_question_needs_a_customer_question_as_evidence():
     assert any(f["category"] == "Question" for f in finalize(a, c)["findings"])
 
 
-def test_analyze_preview_once_with_approval_retired(client, monkeypatch):
-    import api.evaluate as assessor
-
+def test_bundled_analysis_is_ready_and_matches_only_the_original_input(client, monkeypatch):
     client.headers["X-Demo"] = "d" * 32
     monkeypatch.setenv("SEED_DEMOS", "1")
-    client.get("/cases").raise_for_status()
-    path = "/cases/sample-0"
-    c = client.get(path).json()
-    c = patch(client, c, "approve").raise_for_status().json()
-    assert patch(client, c, "analyze_sample").status_code == 422
     monkeypatch.setenv("ANTHROPIC_API_KEY", "synthetic")
+    index = client.get("/cases").raise_for_status().json()
+    ready = [r for r in index["cases"] if r["status"] == "ready"]
+    assert len(ready) == 5
+    for row in ready:
+        c = client.get("/cases/" + row["id"]).json()
+        report = c["report"]
+        assert report["engine"].startswith("claude-") and c["usage"]["input_tokens"] == 0
+        by_id = {t["id"]: t for t in c["turns"]}
+        for item in report["findings"] + report["criteria"]:
+            if item["evidence"]:
+                verify(item["evidence"], by_id)
+        c["report"] = None
+        c["turns"][0]["text"] += " edited"
+        assert not demo.attach_report(c)
+    initial = client.get("/cases/sample-0").json()
+    assert patch(client, initial, "approve").is_success
+    client.get("/cases").raise_for_status()
+    assert client.get("/cases/sample-0").json()["draft"]["state"] == "approved"
 
-    def respond(schema, prompt, content, meter):
-        meter["model"] = "test-model"
-        return local(c["turns"], c["partial"], c["kind"])
 
-    monkeypatch.setattr(assessor, "claude", respond)
-    patch(client, c, "analyze_sample").raise_for_status()
-    fresh = client.get(path).json()
-    assert fresh["status"] == "ready" and fresh["report"]["engine"] == "test-model"
-    assert fresh["archive"][0]["draft"]["state"] == "approved"
-    assert fresh["draft"]["state"] == "unreviewed" and fresh["version"] == c["version"] + 1
-    assert client.get(path + "/copy/email", params={"revision": fresh["revision"]}).status_code == 409
-    assert patch(client, fresh, "analyze_sample").status_code == 422
-    uploaded = post(client).raise_for_status().json()
-    assert patch(client, uploaded, "analyze_sample").status_code == 422
+def test_unchanged_preview_migrates_without_replacing_custom_work():
+    c = next(demo.examples())
+    c["report"] = main.evaluate(c, preview=True)
+    c["revision"] = 2
+    assert not demo.attach_report(c)
+    c["revision"] = 1
+    c["sample"] = False
+    assert not demo.attach_report(c)
+    c["sample"] = True
+    assert demo.attach_report(c)
+    assert not demo.attach_report(c)
+    assert c["report"]["engine"].startswith("claude-")
 
 
 def test_duplicate_followup_concurrency_delete(client):

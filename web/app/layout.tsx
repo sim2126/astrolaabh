@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
-import "@fontsource/instrument-serif/latin-400.css";
 import "./style.css";
 export const metadata: Metadata = {
   title: "AstroLaabh · Conversation review",

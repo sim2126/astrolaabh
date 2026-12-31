@@ -1,0 +1,932 @@
+{
+  "sample-0": {
+    "turns": [
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "Namaste. I want a blue sapphire. Kitne carat?",
+        "stamp": "00:00",
+        "flags": [],
+        "start": 0,
+        "id": "t1",
+        "original": "Namaste. I want a blue sapphire. Kitne carat?",
+        "original_speaker": "Customer"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "I suggest a blue sapphire because you prefer blue.",
+        "stamp": "00:06",
+        "flags": [],
+        "start": 6.094,
+        "id": "t2",
+        "original": "I suggest a blue sapphire because you prefer blue.",
+        "original_speaker": "Advisor"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "[unclear] carats.",
+        "stamp": "00:10",
+        "flags": [
+          "Unclear text"
+        ],
+        "start": 10.048,
+        "id": "t3",
+        "original": "[unclear] carats.",
+        "original_speaker": "Advisor"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "Please confirm the size before ordering.",
+        "stamp": "00:12",
+        "flags": [],
+        "start": 12.047,
+        "id": "t4",
+        "original": "Please confirm the size before ordering.",
+        "original_speaker": "Advisor"
+      }
+    ],
+    "kind": "consultation",
+    "channel": "recording",
+    "partial": false,
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 1,
+      "goal": "Customer seeks a blue sapphire and inquires about carat weight options",
+      "topics": [
+        "Product selection",
+        "Carat weight specification"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "Namaste. I want a blue sapphire. Kitne carat?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "1",
+          "reason": "Team gives a generic response (restates the customer's stated preference for blue) without exploring carat weight, budget, or intended use.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest a blue sapphire because you prefer blue."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 25
+        },
+        {
+          "key": "clarity",
+          "rating": "NO",
+          "reason": "Carat weight is stated unclearly in t3 (marked unclear) and cannot be reliably assessed; missing turn could change the assessment.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "[unclear] carats."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No product claims, guarantees, or domain statements made beyond routine product suggestion.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest a blue sapphire because you prefer blue."
+            }
+          ],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "1",
+          "reason": "Customer's direct question 'Kitne carat?' (How many carats?) is not answered; t3 is flagged unclear and t4 only requests confirmation without providing options or a specific carat weight.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Namaste. I want a blue sapphire. Kitne carat?"
+            },
+            {
+              "id": "t3",
+              "quote": "[unclear] carats."
+            },
+            {
+              "id": "t4",
+              "quote": "Please confirm the size before ordering."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 10
+        },
+        {
+          "key": "rationale",
+          "rating": "1",
+          "reason": "Team recommends blue sapphire solely because customer prefers blue, with no connection to need context, alternatives, or fit.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest a blue sapphire because you prefer blue."
+            }
+          ],
+          "label": "Recommendation rationale",
+          "weight": 20
+        },
+        {
+          "key": "next",
+          "rating": "2",
+          "reason": "t4 specifies an action (confirm size before ordering) and identifies the actor (customer), but does not clarify what sizes are available or the process for confirmation.",
+          "evidence": [
+            {
+              "id": "t4",
+              "quote": "Please confirm the size before ordering."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Clarification",
+          "severity": "high",
+          "title": "Confirm an unclear detail",
+          "reason": "Part of the source is ambiguous. Do not infer a value.",
+          "action": "Check the original with the speaker before sharing.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "[unclear] carats."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        },
+        {
+          "category": "Question",
+          "severity": "high",
+          "title": "Carat weight not specified",
+          "reason": "Customer asked 'Kitne carat?' (How many carats?). t3 attempts an answer but is flagged unclear. t4 defers confirmation without stating available options or a default weight.",
+          "action": "Provide a clear carat weight recommendation or range, and confirm customer preference.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Namaste. I want a blue sapphire. Kitne carat?"
+            },
+            {
+              "id": "t3",
+              "quote": "[unclear] carats."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        },
+        {
+          "category": "Opportunity",
+          "severity": "normal",
+          "title": "Recommendation lacks justification",
+          "reason": "Team suggests blue sapphire only because customer prefers blue, without addressing carat weight inquiry, budget, or use case.",
+          "action": "Connect product recommendation to carat weight needs and customer context.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest a blue sapphire because you prefer blue."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "Namaste. I want a blue sapphire. Kitne carat?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "I suggest a blue sapphire because you prefer blue."
+        },
+        {
+          "kind": "next",
+          "id": "t4",
+          "quote": "Please confirm the size before ordering."
+        }
+      ],
+      "references": [],
+      "coverage": 81.2,
+      "score": 29
+    }
+  },
+  "sample-1": {
+    "turns": [
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "Is this ruby certified?",
+        "stamp": "10:20",
+        "flags": [],
+        "id": "t1",
+        "original": "Is this ruby certified?",
+        "original_speaker": "Customer"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "Yes, the stone guarantees success in business.",
+        "stamp": "10:22",
+        "flags": [],
+        "id": "t2",
+        "original": "Yes, the stone guarantees success in business.",
+        "original_speaker": "Advisor"
+      },
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "Can you share the actual certificate?",
+        "stamp": "10:24",
+        "flags": [],
+        "id": "t3",
+        "original": "Can you share the actual certificate?",
+        "original_speaker": "Customer"
+      }
+    ],
+    "kind": "sales",
+    "channel": "whatsapp",
+    "partial": false,
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 1,
+      "goal": "Verify ruby certification and obtain certificate documentation",
+      "topics": [
+        "Certification",
+        "Documentation",
+        "Product authenticity"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "Is this ruby certified?"
+        },
+        {
+          "id": "t3",
+          "quote": "Can you share the actual certificate?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "2",
+          "reason": "Agent identifies the customer wants certification, but does not check whether the need includes viewing the actual certificate or understanding what certification means.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Is this ruby certified?"
+            },
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "1",
+          "reason": "Agent's response contradicts certification language by claiming the stone guarantees business success, which is a conflation of product authenticity with mystical outcome. This is confusing and inconsistent.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "0",
+          "reason": "Agent promises a guaranteed outcome (success in business) without qualification or reference. This is an absolute guarantee unsupported by any product claim or verified record.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            }
+          ],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "1",
+          "reason": "Customer asks two distinct questions: whether the ruby is certified, and whether the certificate can be shared. Agent answers only the first with a yes, but leaves the request for documentation completely unaddressed.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "Is this ruby certified?"
+            },
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            },
+            {
+              "id": "t3",
+              "quote": "Can you share the actual certificate?"
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No recommendation or rationale for a specific action is provided by the agent.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "1",
+          "reason": "Agent does not specify what action to take next or how the customer will receive the certificate. The path forward is unclear.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Claim",
+          "severity": "critical",
+          "title": "Check an outcome guarantee",
+          "reason": "The passage contains possible guarantee or health language. The outcome cannot be verified here.",
+          "action": "Escalate to a qualified reviewer and clarify limits with the customer.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Yes, the stone guarantees success in business."
+            }
+          ],
+          "verification": "Requires verification",
+          "reference": "",
+          "resolved": false
+        },
+        {
+          "category": "Question",
+          "severity": "high",
+          "title": "Certificate not shared",
+          "reason": "Customer explicitly requests the actual certificate in t3. Agent has not replied with or committed to sharing documentation.",
+          "action": "Provide the certificate or commit to sending it with timing.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "Can you share the actual certificate?"
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "Is this ruby certified?"
+        },
+        {
+          "kind": "concern",
+          "id": "t3",
+          "quote": "Can you share the actual certificate?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "Yes, the stone guarantees success in business."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 25
+    }
+  },
+  "sample-2": {
+    "turns": [
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "I need my order before Friday. Can you confirm delivery to Jaipur?",
+        "stamp": "10:20",
+        "flags": [],
+        "id": "t1",
+        "original": "I need my order before Friday. Can you confirm delivery to Jaipur?",
+        "original_speaker": "Customer"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "I will check and confirm.",
+        "stamp": "10:22",
+        "flags": [],
+        "id": "t2",
+        "original": "I will check and confirm.",
+        "original_speaker": "Advisor"
+      }
+    ],
+    "kind": "support",
+    "channel": "whatsapp",
+    "partial": false,
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 1,
+      "goal": "Confirm order delivery timing and location to Jaipur before Friday",
+      "topics": [
+        "Delivery",
+        "Order Status",
+        "Logistics"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "3",
+          "reason": "Agent identifies the stated need: delivery confirmation to Jaipur by Friday. No probing for urgency context or alternative requirements.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+            },
+            {
+              "id": "t2",
+              "quote": "I will check and confirm."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "Customer's request is clear and specific: location (Jaipur) and deadline (Friday). Agent's response is consistent but brief.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+            },
+            {
+              "id": "t2",
+              "quote": "I will check and confirm."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No product or outcome claims made. Routine logistics inquiry without product advice or risky assertions.",
+          "evidence": [],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "1",
+          "reason": "Customer asks for delivery confirmation. Agent promises to check but provides no actual confirmation, timing details, or feasibility assessment. Main question remains open.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+            },
+            {
+              "id": "t2",
+              "quote": "I will check and confirm."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "NA",
+          "reason": "No recommendation or rationale offered. Agent commits to an action only.",
+          "evidence": [],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "2",
+          "reason": "Agent specifies an action ('check and confirm') and implicitly owns it, but provides no timeline for the confirmation itself or clarity on what 'confirm' means.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I will check and confirm."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Question",
+          "severity": "high",
+          "title": "Delivery confirmation to Jaipur by Friday not provided",
+          "reason": "Customer requested explicit confirmation of delivery to Jaipur before Friday. Agent committed to checking but has not yet supplied the confirmation, feasibility status, or expected delivery date.",
+          "action": "Agent should follow up with confirmed delivery date and location, or flag if the deadline cannot be met.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+            },
+            {
+              "id": "t2",
+              "quote": "I will check and confirm."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "I need my order before Friday. Can you confirm delivery to Jaipur?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "I will check and confirm."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 56
+    }
+  },
+  "sample-3": {
+    "turns": [
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "I prefer a green stone for my ring. Could you suggest one?",
+        "stamp": "00:00",
+        "flags": [],
+        "id": "t1",
+        "original": "I prefer a green stone for my ring. Could you suggest one?",
+        "original_speaker": "Customer"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "I suggest an emerald because you prefer green.",
+        "stamp": "00:06",
+        "flags": [],
+        "id": "t2",
+        "original": "I suggest an emerald because you prefer green.",
+        "original_speaker": "Advisor"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "Please send your ring size tomorrow.",
+        "stamp": "00:10",
+        "flags": [],
+        "id": "t3",
+        "original": "Please send your ring size tomorrow.",
+        "original_speaker": "Advisor"
+      }
+    ],
+    "kind": "consultation",
+    "channel": "meet",
+    "partial": false,
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 1,
+      "goal": "Identify a suitable green gemstone for a ring",
+      "topics": [
+        "gemstone selection",
+        "ring fitting"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "I prefer a green stone for my ring. Could you suggest one?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "3",
+          "reason": "The agent identifies the stated preference for green stone and proposes a matching suggestion, but does not check context such as budget, durability concerns, or intended use.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I prefer a green stone for my ring. Could you suggest one?"
+            },
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 25
+        },
+        {
+          "key": "clarity",
+          "rating": "4",
+          "reason": "The responses are clear and consistent. The preference is stated plainly and the suggestion is direct.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "I prefer a green stone for my ring. Could you suggest one?"
+            },
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "4",
+          "reason": "The suggestion is a simple product recommendation without guarantees or risky claims. The agent separates the customer's preference from the proposed option.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "3",
+          "reason": "The agent answers the main question by proposing emerald. The customer's implicit follow-up need—ring size—is addressed in t3 as a request, not as a full action plan. No other questions are unresolved.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            },
+            {
+              "id": "t3",
+              "quote": "Please send your ring size tomorrow."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 10
+        },
+        {
+          "key": "rationale",
+          "rating": "2",
+          "reason": "The rationale 'because you prefer green' is generic. The agent does not explain why emerald specifically fits the need, such as color quality, durability, or availability.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "label": "Recommendation rationale",
+          "weight": 20
+        },
+        {
+          "key": "next",
+          "rating": "3",
+          "reason": "The agent specifies a concrete next action (send ring size tomorrow) and indicates who acts (customer). Timing is given but not confirmed by the customer.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "Please send your ring size tomorrow."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [
+        {
+          "category": "Opportunity",
+          "severity": "normal",
+          "title": "Missing context on gemstone fit",
+          "reason": "The agent suggests emerald solely on color match without discussing durability, budget, or other attributes that affect suitability for a ring.",
+          "action": "Ask about intended use, budget range, and care expectations before recommending a specific stone.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        },
+        {
+          "category": "Follow-up",
+          "severity": "normal",
+          "title": "Ring size collection pending",
+          "reason": "The agent requests ring size to proceed, but does not confirm timing or next steps after receipt.",
+          "action": "Confirm how the customer will submit the size and when the agent will follow up.",
+          "evidence": [
+            {
+              "id": "t3",
+              "quote": "Please send your ring size tomorrow."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
+        }
+      ],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "I prefer a green stone for my ring. Could you suggest one?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "I suggest an emerald because you prefer green."
+        },
+        {
+          "kind": "next",
+          "id": "t3",
+          "quote": "Please send your ring size tomorrow."
+        }
+      ],
+      "references": [],
+      "coverage": 100.0,
+      "score": 79
+    }
+  },
+  "sample-5": {
+    "turns": [
+      {
+        "speaker": "Customer",
+        "role": "customer",
+        "text": "How should I store my pearl?",
+        "stamp": "10:20",
+        "flags": [],
+        "id": "t1",
+        "original": "How should I store my pearl?",
+        "original_speaker": "Customer"
+      },
+      {
+        "speaker": "Advisor",
+        "role": "team",
+        "text": "Store it in a separate pouch. Please call if you need help.",
+        "stamp": "10:22",
+        "flags": [],
+        "id": "t2",
+        "original": "Store it in a separate pouch. Please call if you need help.",
+        "original_speaker": "Advisor"
+      }
+    ],
+    "kind": "support",
+    "channel": "whatsapp",
+    "partial": false,
+    "report": {
+      "engine": "claude-haiku-4-5-20251001",
+      "version": 1,
+      "goal": "Customer seeks storage guidance for a pearl",
+      "topics": [
+        "Storage",
+        "Care"
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "quote": "How should I store my pearl?"
+        }
+      ],
+      "criteria": [
+        {
+          "key": "needs",
+          "rating": "NO",
+          "reason": "Insufficient context or unconfirmed role. Review source before scoring.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "How should I store my pearl?"
+            }
+          ],
+          "label": "Understanding the customer",
+          "weight": 20
+        },
+        {
+          "key": "clarity",
+          "rating": "3",
+          "reason": "Gives a clear, consistent instruction (separate pouch) with no contradictions or vague wording.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Store it in a separate pouch. Please call if you need help."
+            }
+          ],
+          "label": "Clarity & consistency",
+          "weight": 15
+        },
+        {
+          "key": "claims",
+          "rating": "NA",
+          "reason": "No product claims, guarantees, or risky statements made; routine care instruction only.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Store it in a separate pouch. Please call if you need help."
+            }
+          ],
+          "label": "Responsible claims",
+          "weight": 20
+        },
+        {
+          "key": "answers",
+          "rating": "3",
+          "reason": "Answers the main question about storage method; does not address related concerns like humidity, temperature, or inspection frequency.",
+          "evidence": [
+            {
+              "id": "t1",
+              "quote": "How should I store my pearl?"
+            },
+            {
+              "id": "t2",
+              "quote": "Store it in a separate pouch. Please call if you need help."
+            }
+          ],
+          "label": "Questions addressed",
+          "weight": 20
+        },
+        {
+          "key": "rationale",
+          "rating": "2",
+          "reason": "Suggests storage action without explaining why separation or pouch material matters for pearl preservation.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Store it in a separate pouch. Please call if you need help."
+            }
+          ],
+          "label": "Recommendation rationale",
+          "weight": 15
+        },
+        {
+          "key": "next",
+          "rating": "2",
+          "reason": "Specifies one action (store in separate pouch) but leaves the customer-initiated contact path ambiguous and does not confirm timing or availability.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "Store it in a separate pouch. Please call if you need help."
+            }
+          ],
+          "label": "Next steps",
+          "weight": 10
+        }
+      ],
+      "findings": [],
+      "excerpts": [
+        {
+          "kind": "concern",
+          "id": "t1",
+          "quote": "How should I store my pearl?"
+        },
+        {
+          "kind": "reply",
+          "id": "t2",
+          "quote": "Store it in a separate pouch. Please call if you need help."
+        }
+      ],
+      "references": [],
+      "coverage": 75.0,
+      "score": 65
+    }
+  }
+}

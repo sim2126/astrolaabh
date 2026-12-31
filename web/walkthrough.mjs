@@ -9,7 +9,7 @@ const context = await browser.newContext({
   permissions: ["clipboard-read", "clipboard-write"],
 });
 const page = await context.newPage();
-page.setDefaultTimeout(28000);
+page.setDefaultTimeout(95000);
 const video = page.video();
 const start = Date.now();
 const seconds = () => (Date.now() - start) / 1000;
@@ -58,16 +58,18 @@ async function focus(locator) {
 }
 let sound;
 try {
-  await page.goto("http://localhost:3010");
-  await page.getByRole("heading", { name: "Today" }).waitFor();
+  await page.goto(process.env.WALK_URL || "http://127.0.0.1:3318");
+  await page
+    .getByRole("heading", { name: /Good (morning|afternoon|evening)/ })
+    .waitFor();
   await page.evaluate(() => document.fonts.ready);
   await hold("AstroLaabh   /   A review shift with synthetic conversations", 6);
-  await page.getByRole("button", { name: /Open questions/ }).click();
+  await page.getByRole("button", { name: /Open questions 3/ }).click();
   await hold(
     "Start with unanswered questions. Each count filters the saved cases.",
     6,
   );
-  await page.getByRole("button", { name: /Open questions/ }).click();
+  await page.getByRole("button", { name: /Open questions 3/ }).click();
   await upload(
     "WhatsApp",
     "../samples/03-guarantee.txt",
@@ -96,7 +98,7 @@ try {
   const claim = page
     .getByRole("article")
     .filter({ hasText: "Check an outcome guarantee" });
-  await claim.getByTitle("View evidence").click();
+  await claim.getByTitle("View evidence in source").first().click();
   await hold("Selecting the finding highlights the exact source message.", 5);
   await page.getByText("Score breakdown", { exact: false }).click();
   await hold(
@@ -142,7 +144,7 @@ try {
     .locator("main")
     .getByText("Blue sapphire consultation", { exact: true })
     .click();
-  await page.getByRole("article").waitFor();
+  await page.getByRole("article").first().waitFor();
   await expect(page.locator("audio")).toHaveJSProperty("readyState", 4);
   await hold(
     "3   /   In this hand-aligned sample, the gemstone quantity is unclear.",
@@ -157,7 +159,12 @@ try {
   await button("Copy approved").waitFor();
   await hold("For this test, approve the clarification-only version first.", 4);
   await click("Report");
-  await page.getByRole("article").getByTitle("View evidence").click();
+  await page
+    .getByRole("article")
+    .filter({ hasText: "Confirm an unclear detail" })
+    .getByTitle("View evidence in source")
+    .first()
+    .click();
   sound = seconds();
   await hold("Listen at 00:10. The synthetic advisor says five carats.", 6);
   await click("Edit source");
@@ -194,7 +201,10 @@ try {
   await click("Customer draft");
   await click("Email");
   await click("Copy approved");
-  await page.getByRole("status").waitFor();
+  await page
+    .getByRole("status")
+    .filter({ hasText: /copied/ })
+    .waitFor();
   await hold(
     "After reload, the approved recap can be copied as email or WhatsApp text.",
     6,
@@ -248,6 +258,9 @@ try {
       .join("\n"),
   );
   writeFileSync("../.local/seek.txt", String(Math.round(sound * 1000)));
+} catch (error) {
+  await page.screenshot({ path: "../.local/walk-error.png" });
+  throw error;
 } finally {
   await context.close();
   await browser.close();

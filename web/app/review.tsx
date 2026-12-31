@@ -1,3 +1,5 @@
+import { Gauge, Processing } from "./art";
+import { Player } from "./player";
 import { useState, useEffect, useRef, Fragment } from "react";
 import {
   ArrowLeft,
@@ -11,7 +13,6 @@ import {
   FileText,
   History,
   Trash2,
-  ChevronRight,
   Copy,
   AlertTriangle,
   Play,
@@ -20,6 +21,22 @@ import {
   MessageSquareText,
   X,
   ExternalLink,
+  Search,
+  ChevronDown,
+  ListChecks,
+  ScanText,
+  Target,
+  Mail,
+  AudioLines,
+  MessagesSquare,
+  FileCheck,
+  MessageSquareQuote,
+  MessageSquare,
+  ClipboardList,
+  UserRound,
+  ArrowUpRight,
+  CheckCircle2,
+  CalendarClock,
 } from "lucide-react";
 import {
   api,
@@ -56,7 +73,9 @@ export default function Review({ id, index, back, refresh, say }: Props) {
     [active, select] = useState(""),
     [editing, edit] = useState(false),
     [playing, played] = useState(""),
-    [photo, image] = useState(0);
+    [photo, image] = useState(0),
+    [finder, find] = useState(false),
+    [term, query] = useState("");
   const player = useRef<HTMLAudioElement>(null);
   const path = "/cases/" + id;
   const audio = useMedia(
@@ -135,20 +154,44 @@ export default function Review({ id, index, back, refresh, say }: Props) {
       pending(false);
     }
   };
-  function jump(id: string, play = true) {
+  const hits = c.turns.filter(
+    (t) =>
+      term.trim() &&
+      [t.text, t.speaker, t.stamp]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.trim().toLowerCase()),
+  );
+  function locate(delta: number) {
+    if (!hits.length) return;
+    const i = hits.findIndex((t) => t.id === active);
+    jump(
+      hits[i === -1 ? 0 : (i + delta + hits.length) % hits.length].id,
+      false,
+      true,
+    );
+  }
+  function jump(id: string, play = true, searchOnly = false) {
     const t = c.turns.find((t) => t.id === id);
     if (!t) return;
     show("source");
     select(id);
     if (t.image !== undefined) image(t.image);
-    if (player.current && t.start !== undefined) {
+    if (!searchOnly && player.current && t.start !== undefined) {
       player.current.currentTime = t.start;
       if (play) player.current.play().catch(() => {});
     }
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
-      el?.scrollIntoView({ block: "center" });
-      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({
+        block: "center",
+        behavior:
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.documentElement.classList.contains("still")
+            ? "instant"
+            : "smooth",
+      });
+      if (!searchOnly) el?.focus({ preventScroll: true });
     });
   }
   function Evidence({ refs }: { refs: Ref[] }) {
@@ -162,7 +205,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
               className="evidence"
               onClick={() => jump(e.id)}
               disabled={editing}
-              title="View evidence"
+              title="View evidence in source"
             >
               <span>
                 {t?.start !== undefined ? (
@@ -173,7 +216,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                 {t?.stamp || e.id}
               </span>
               <span>“{e.quote}”</span>
-              <ChevronRight size={14} />
+              <ArrowUpRight size={14} />
             </button>
           );
         })}
@@ -191,8 +234,9 @@ export default function Review({ id, index, back, refresh, say }: Props) {
         <div className="caseTitle">
           <h2>{c.title}</h2>
           <small>
-            {c.sample && "Synthetic sample · "}
-            {channels[c.channel]} · {c.kind} · v{c.version}
+            {(c.sample || c.synthetic) && "Synthetic sample · "}
+            {channels[c.channel]} · {c.kind} {c.member && " · " + c.member} · v
+            {c.version}
           </small>
         </div>
         <Status c={c} />
@@ -218,13 +262,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
         </div>
       )}
       {state === "processing" ? (
-        <div className="surface splash">
-          <Spinner />
-          <h3>
-            {c.turns.length ? "Preparing report" : "Extracting conversation"}
-          </h3>
-          <p>Processing continues if you leave this case.</p>
-        </div>
+        <Processing report={!!c.turns.length} />
       ) : (
         <>
           {state === "failed" && (
@@ -260,50 +298,116 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                 <section className="surface sourcePane">
                   <div className="paneTitle row apart">
                     <h3>
-                      Source <span className="count">{c.turns.length}</span>
-                    </h3>
-                    <button
-                      className="btn small"
-                      onClick={() => {
-                        edit(!editing);
-                        select("");
-                        fail("");
-                      }}
-                    >
-                      {editing ? (
-                        <>
-                          <X size={15} />
-                          Cancel
-                        </>
+                      {c.source === "audio" ? (
+                        <AudioLines size={18} />
                       ) : (
-                        <>
-                          <PencilLine size={15} />
-                          Edit source
-                        </>
+                        <MessagesSquare size={18} />
                       )}
-                    </button>
+                      {c.source === "audio" ? "Transcript" : "Conversation"}{" "}
+                      <span className="count">{c.turns.length}</span>
+                    </h3>
+                    <div className="row">
+                      {!editing && (
+                        <button
+                          className="icon"
+                          title="Search transcript"
+                          aria-label="Search transcript"
+                          onClick={() => {
+                            find(!finder);
+                            query("");
+                          }}
+                        >
+                          <Search size={16} />
+                        </button>
+                      )}
+                      <button
+                        className="btn small"
+                        onClick={() => {
+                          find(false);
+                          query("");
+                          edit(!editing);
+                          select("");
+                          fail("");
+                        }}
+                      >
+                        {editing ? (
+                          <>
+                            <X size={15} />
+                            Cancel
+                          </>
+                        ) : (
+                          <>
+                            <PencilLine size={15} />
+                            Edit source
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
+                  {finder && !editing && (
+                    <div className="row findBar">
+                      <input
+                        type="search"
+                        autoFocus
+                        aria-label="Find in transcript"
+                        placeholder="Find a word or speaker"
+                        value={term}
+                        onChange={(e) => query(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") locate(e.shiftKey ? -1 : 1);
+                          if (e.key === "Escape") {
+                            find(false);
+                            query("");
+                          }
+                        }}
+                      />
+                      <small>{hits.length}</small>
+                      <button
+                        className="icon"
+                        aria-label="Previous match"
+                        disabled={!hits.length}
+                        onClick={() => locate(-1)}
+                      >
+                        <ArrowUp size={16} />
+                      </button>
+                      <button
+                        className="icon"
+                        aria-label="Next match"
+                        disabled={!hits.length}
+                        onClick={() => locate(1)}
+                      >
+                        <ArrowDown size={16} />
+                      </button>
+                      <button
+                        className="icon"
+                        aria-label="Close transcript search"
+                        onClick={() => {
+                          find(false);
+                          query("");
+                        }}
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  )}
                   {audio === "error" ? (
                     <p className="error">
                       Playback unavailable. Reload to try again.
                     </p>
                   ) : (
                     c.source === "audio" && (
-                      <audio
-                        controls
-                        preload="metadata"
-                        ref={player}
-                        src={audio || undefined}
-                        onTimeUpdate={(e) => {
-                          const time = e.currentTarget.currentTime;
+                      <Player
+                        audio={audio}
+                        player={player}
+                        onTime={(time) =>
                           played(
                             c.turns
                               .filter(
                                 (t) => t.start !== undefined && t.start <= time,
                               )
                               .at(-1)?.id || "",
-                          );
-                        }}
+                          )
+                        }
                       />
                     )
                   )}
@@ -317,7 +421,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                     />
                   )}
                   <div
-                    className="scroll turns"
+                    className={"scroll turns " + c.channel}
                     key={editing ? "editing" : "source"}
                   >
                     {c.source === "text" && !c.sample && (
@@ -327,8 +431,8 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                       !editing &&
                       c.turns.some((t) => t.role === "unknown") && (
                         <p className="hint">
-                          Select Map speakers to identify the customer and team.
-                          Unconfirmed roles limit scoring and the draft.
+                          Check the text first. You can confirm speaker roles
+                          when you continue.
                         </p>
                       )}
                     {c.warnings.map((w, i) => (
@@ -356,10 +460,27 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                           onClick={() => jump(t.id)}
                           className={
                             "turn " +
+                            t.role +
+                            " " +
+                            (hits.some((h) => h.id === t.id) ? "found " : "") +
                             (t.id === active ? "active " : "") +
                             (t.id === playing ? "listening" : "")
                           }
                         >
+                          <i className="speakerAvatar" aria-hidden>
+                            {t.role === "customer" ? (
+                              <UserRound size={15} />
+                            ) : t.role === "team" ? (
+                              (c.member || t.speaker)
+                                .split(/\s+/)
+                                .map((w) => w[0])
+                                .slice(0, 2)
+                                .join("")
+                                .toUpperCase()
+                            ) : (
+                              "?"
+                            )}
+                          </i>
                           <div className="row">
                             <b>{t.speaker}</b>
                             {t.speaker.toLowerCase() !== t.role && (
@@ -375,7 +496,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                               {t.stamp || "#" + (i + 1)}
                             </time>
                           </div>
-                          <span>{t.text}</span>
+                          <span className="message">{t.text}</span>
                           {t.flags.length > 0 && (
                             <small className="flag">
                               <AlertTriangle size={13} />
@@ -412,15 +533,17 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                 </section>
                 <section className="surface reportPane">
                   <div className="tabs">
-                    {[
-                      "Report",
-                      ...(c.channel !== "whatsapp" ? ["Customer draft"] : []),
-                    ].map((n) => (
+                    {["Report", ...(d ? ["Customer draft"] : [])].map((n) => (
                       <button
                         key={n}
                         onClick={() => view(n)}
                         aria-pressed={tab === n}
                       >
+                        {n === "Report" ? (
+                          <ClipboardList size={16} />
+                        ) : (
+                          <FileCheck size={16} />
+                        )}
                         {n}
                       </button>
                     ))}
@@ -432,7 +555,10 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                       </div>
                     )}
                     {!r ? (
-                      <div className="stack">
+                      <div className="stack reviewPrompt">
+                        <div className="promptIllustration">
+                          <ScanText size={32} />
+                        </div>
                         <h3>Verify the conversation</h3>
                         <p>
                           Check wording, order and roles before confirming.
@@ -457,6 +583,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                             edit(true);
                           }}
                         >
+                          <PencilLine size={15} />
                           Review speakers & text
                         </button>
                       </div>
@@ -472,39 +599,32 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                       />
                     ) : (
                       <>
-                        <div className="summary row wrap">
-                          <div className="score">
-                            <strong>{r.score ?? "—"}</strong>
-                            {r.score !== null && <small>/100</small>}
-                          </div>
+                        <div className="summary">
+                          <Gauge size={77} score={r.score} />
                           <div>
                             <h3>
                               {r.score === null
                                 ? "Insufficient evidence"
                                 : "Interaction quality"}
                             </h3>
-                            <small>
-                              {r.coverage}% coverage ·{" "}
-                              {r.engine.startsWith("claude-haiku-4-5")
-                                ? "Claude Haiku 4.5"
-                                : r.engine}
-                            </small>
+                            <p>
+                              {r.score === null
+                                ? "Scoring requires 60% coverage."
+                                : r.score + " out of 100"}
+                            </p>
+                            <div className="coverage">
+                              <span>
+                                <i style={{ width: r.coverage + "%" }} />
+                              </span>
+                              {r.coverage}% coverage
+                            </div>
                           </div>
-                          {c.sample &&
-                            index.claude &&
-                            r.engine.startsWith("Local rubric") && (
-                              <button
-                                className="btn small sampleAnalysis"
-                                disabled={busy || editing}
-                                onClick={() => dialog("analyze_sample")}
-                              >
-                                Run with Claude <ArrowRight size={14} />
-                              </button>
-                            )}
                         </div>
                         <details className="breakdown">
                           <summary>
+                            <ListChecks size={17} />
                             Score breakdown <span>6 criteria</span>
+                            <ChevronDown size={15} />
                           </summary>
                           {r.criteria.map((k) => (
                             <div key={k.key} className="criterion">
@@ -520,6 +640,18 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                                       : k.rating + "/4"}
                                 </b>
                               </div>
+                              {/^[0-4]$/.test(k.rating) && (
+                                <div className="rating">
+                                  {[1, 2, 3, 4].map((i) => (
+                                    <i
+                                      className={
+                                        i <= Number(k.rating) ? "filled" : ""
+                                      }
+                                      key={i}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                               <p>{k.reason}</p>
                               <Evidence refs={k.evidence} />
                               <details>
@@ -534,19 +666,28 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                           ))}
                         </details>
                         <div className="goal">
-                          <h3>Customer goal</h3>
+                          <h3>
+                            <Target size={16} />
+                            Customer goal
+                          </h3>
                           <p>{r.goal}</p>
-                          <small>{r.topics.join(" · ")}</small>
+                          <div className="topics">
+                            {r.topics.map((topic, i) => (
+                              <span key={i}>{topic}</span>
+                            ))}
+                          </div>
                         </div>
                         {r.questions.length > 0 && (
                           <details className="questions">
                             <summary>
+                              <MessageSquare size={16} />
                               Key questions <span>{r.questions.length}</span>
+                              <ChevronDown size={15} />
                             </summary>
                             <Evidence refs={r.questions} />
                           </details>
                         )}
-                        <h3>
+                        <h3 className="findingTitle">
                           Findings{" "}
                           <span className="count">{r.findings.length}</span>
                         </h3>
@@ -559,7 +700,12 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                         {r.findings.map((f, i) => (
                           <article
                             key={i}
-                            className={"finding " + (f.resolved ? "done" : "")}
+                            className={
+                              "finding " +
+                              f.severity +
+                              " " +
+                              (f.resolved ? "done" : "")
+                            }
                           >
                             <div className="row apart">
                               <small className={f.severity}>
@@ -615,12 +761,16 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                         ))}
                         {c.channel !== "whatsapp" && (
                           <details className="breakdown">
-                            <summary>Discussion & recommendations</summary>
+                            <summary>
+                              <MessageSquareQuote size={16} />
+                              Discussion & recommendations
+                              <ChevronDown size={15} />
+                            </summary>
                             {r.excerpts
                               .filter((e) => e.kind !== "concern")
                               .map((e) => (
                                 <Fragment key={e.id}>
-                                  <b>{e.kind}</b>
+                                  <b className="excerptKind">{e.kind}</b>
                                   <Evidence refs={[e]} />
                                 </Fragment>
                               ))}
@@ -631,7 +781,10 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                           </details>
                         )}
                         <div className="goal">
-                          <h3>Follow-up</h3>
+                          <h3>
+                            <CalendarClock size={16} />
+                            Follow-up
+                          </h3>
                           <p>
                             {c.owner || "Unassigned"} · {c.action}
                           </p>
@@ -645,43 +798,6 @@ export default function Review({ id, index, back, refresh, say }: Props) {
             </>
           )}
         </>
-      )}
-      {popup === "analyze_sample" && (
-        <Modal title="Analyze this sample with Claude?" close={close}>
-          <div className="stack">
-            <p>
-              Check the speakers and wording first. Claude will receive the
-              transcript and generate a fresh report.
-            </p>
-            <p>
-              The current preview and any draft will move to History. A new
-              customer draft needs separate approval.
-            </p>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-            <div className="row end wrap">
-              <button
-                type="button"
-                className="btn"
-                onClick={close}
-                disabled={busy}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => doAction("analyze_sample")}
-                disabled={busy}
-              >
-                Confirm &amp; analyze <ArrowRight size={15} />
-              </button>
-            </div>
-          </div>
-        </Modal>
       )}
       {popup === "roles" && (
         <Modal title="Confirm speaker roles" close={close}>
@@ -754,16 +870,20 @@ export default function Review({ id, index, back, refresh, say }: Props) {
       {popup === "history" && (
         <Modal title="Case history" close={close}>
           <div className="stack">
-            <small>
-              {r && <>{r.engine} · </>}
-              {c.usage.seconds.toFixed(2)}s processing · {c.usage.input_tokens}{" "}
-              input / {c.usage.output_tokens} output tokens ·{" "}
-              {(c.usage.audio_seconds / 60).toFixed(2)} min audio ·{" "}
-              {c.usage.unpriced
-                ? "Unpriced model"
-                : "$" + c.usage.usd.toFixed(4) + " est. API usage"}{" "}
-              {c.usage.asr}
-            </small>
+            <div className="historyMeta">
+              <span>
+                <b>{c.version}</b>Version
+              </span>
+              <span>
+                <b>{c.turns.length}</b>Turns
+              </span>
+              <span>
+                <b>
+                  {c.usage.seconds ? c.usage.seconds.toFixed(1) + "s" : "—"}
+                </b>
+                Processing
+              </span>
+            </div>
             {c.archive.map((a) => (
               <details key={a.version}>
                 <summary>Source v{a.version} · retired</summary>
@@ -786,7 +906,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
               </details>
             ))}
             {c.history.map((h, i) => (
-              <div key={i}>
+              <div className="timeline" key={i}>
                 {h.event}
                 <small>
                   v{h.version} · {new Date(h.at).toLocaleString()}
@@ -966,7 +1086,7 @@ function EditSource({
   }
   return (
     <form
-      className="stack"
+      className="stack editSource"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -1143,7 +1263,7 @@ function Customer({
   const ids = d.selected;
   return (
     <div className="stack">
-      <div className="row apart">
+      <div className="row apart wrap">
         <div className="switch">
           {["whatsapp", "email"].map((n, i) => (
             <button
@@ -1151,6 +1271,7 @@ function Customer({
               key={n}
               onClick={() => format(n)}
             >
+              {i ? <Mail size={15} /> : <MessageSquareText size={15} />}
               {i ? "Email" : "WhatsApp"}
             </button>
           ))}
@@ -1225,9 +1346,15 @@ function Customer({
         </>
       ) : (
         <>
-          <p className="hint">
-            Check every excerpt against the source. Approving enables copying in
-            both formats. Nothing is sent.
+          <p className={approved ? "approvalGood" : "hint"}>
+            {approved ? (
+              <>
+                <CheckCircle2 size={16} />
+                Approved for copying. Nothing has been sent.
+              </>
+            ) : (
+              "Check each excerpt before approval. Only the customer recap is copied."
+            )}
           </p>
           <div className="row apart">
             <button
@@ -1260,7 +1387,36 @@ function Customer({
           </div>
         </>
       )}
-      <div className="preview">{preview(d, channel)}</div>
+      <div className={"paper " + channel}>
+        <div className="paperTitle">
+          {channel === "email" ? (
+            <Mail size={16} />
+          ) : (
+            <MessageSquareText size={16} />
+          )}
+          {channel === "email" ? "Email preview" : "WhatsApp preview"}
+        </div>
+        <div className="preview">
+          {preview(d, channel)
+            .split("\n\n")
+            .map((part, i) => {
+              const [line, ...text] = part.split("\n");
+              return (
+                <p key={i}>
+                  {text.length > 0 ? (
+                    <>
+                      <b>{line.replace(/^\*|\*$/g, "")}</b>
+                      <br />
+                      {text.join("\n")}
+                    </>
+                  ) : (
+                    part
+                  )}
+                </p>
+              );
+            })}
+        </div>
+      </div>
       {error && <p className="error">{error}</p>}
       {!ids.some((i) => i !== "clarify") && (
         <p>

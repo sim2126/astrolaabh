@@ -22,7 +22,7 @@ from sqlalchemy import select
 
 load_dotenv(encoding="utf-8-sig")
 from . import demo, ingest, store
-from .evaluate import LOCAL_ENGINE, RUBRIC, draft_for, evaluate, render
+from .evaluate import RUBRIC, draft_for, evaluate, render
 from .providers import SourceError, Strict, enabled
 
 KEY = (os.getenv("WORKSPACE_KEY") or "").strip()
@@ -163,6 +163,16 @@ def index(space: Space):
             for c in demo.examples():
                 store.add(space, c)
             cases = store.all_cases(space)
+        # Upgrade unchanged demo previews without overwriting a user's edits or approvals.
+        for case in cases:
+            if demo.attach_report(case):
+                try:
+                    store.save(space, case)
+                except HTTPException as err:
+                    if err.status_code != 409:
+                        raise
+                    cases = store.all_cases(space)
+                    break
     return dict(
         cases=[summary(c) for c in cases],
         private=space == "private",
@@ -297,7 +307,7 @@ class Edit(Strict):
 
 class Change(Strict):
     revision: int
-    op: Literal["source", "evaluate", "analyze_sample", "retry", "follow", "finding", "edit", "approve"]
+    op: Literal["source", "evaluate", "retry", "follow", "finding", "edit", "approve"]
     turns: list[Edit] | None = Field(default=None, max_length=500)
     member: str = Field(default="", max_length=64)
     partial: bool = False
@@ -360,18 +370,7 @@ def change(cid: str, space: Space, p: Change, background: BackgroundTasks):
         raise HTTPException(409, "Case changed. Reload before editing.")
     if p.op == "source":
         correct(c, p)
-    elif p.op in ("evaluate", "analyze_sample", "retry"):
-        if p.op == "analyze_sample":
-            if (
-                not enabled()
-                or not c["sample"]
-                or c["status"] != "ready"
-                or (c["report"] or {}).get("engine") != LOCAL_ENGINE
-            ):
-                raise SourceError("Only a local sample preview can be analyzed this way.")
-            archive_version(c)
-            c.update(report=None, draft=None)
-            store.event(c, "Sample preview archived · previous approval retired")
+    elif p.op in ("evaluate", "retry"):
         if p.op == "evaluate" and (c["status"] != "review" or not c["turns"]):
             raise SourceError("Review the source first.")
         if p.op == "evaluate" and p.turns is not None:

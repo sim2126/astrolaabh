@@ -11,42 +11,122 @@ async function fits(p: Page) {
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
 }
-async function checkEngine(p: Page) {
-  if (liveClaude)
-    await expect(p.locator(".summary")).toContainText("Claude Haiku 4.5", {
-      timeout: 75000,
-    });
-}
-if (liveClaude) {
-  test("confirm a sample and obtain a paid Claude report with usage", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page
-      .locator("main")
-      .getByText("Ruby authenticity check", { exact: true })
-      .click();
-    await expect(page.locator(".summary")).toContainText("Local rubric");
-    await button(page, "Run with Claude").click();
-    await button(page, "Confirm & analyze").click();
-    await checkEngine(page);
-    await expect(button(page, "Run with Claude")).toHaveCount(0);
-    await expect(
-      page.getByText("Check an outcome guarantee", { exact: true }),
-    ).toBeVisible();
-    await fits(page);
-    await page.screenshot({ path: dest + "/claude.png" });
-    await button(page, "History").click();
-    await expect(page.getByRole("dialog")).toContainText(
-      /claude-haiku-4-5.*[1-9]\d* input \/ [1-9]\d* output tokens/,
-    );
+const analyses = new WeakMap<Page, { model: string; tokens: number }>();
+test.beforeEach(async ({ page }) => {
+  page.on("response", async (response) => {
+    if (!/\/cases\/[^/]+$/.test(response.url()) || !response.ok()) return;
+    try {
+      const body = await response.json();
+      if (body.status === "ready" && body.report)
+        analyses.set(page, {
+          model: body.report.engine,
+          tokens: body.usage.output_tokens,
+        });
+    } catch {
+      /* The tab can navigate away before a response is read. */
+    }
   });
+});
+async function checkEngine(p: Page) {
+  await expect(p.locator(".summary")).toBeVisible({ timeout: 75000 });
+  await expect(p.locator(".review")).not.toContainText(
+    /Claude|Haiku|local rubric|tokens|API usage/i,
+  );
+  if (liveClaude) {
+    await expect.poll(() => analyses.get(p)?.tokens).toBeGreaterThan(0);
+    expect(analyses.get(p)?.model).toMatch(/^claude-/);
+  }
 }
+test("sample opens an existing AI assessment with no extra step", async ({
+  page,
+}) => {
+  await page.goto("/");
+  let writes = 0;
+  page.on("request", (r) => {
+    if (r.method() === "PATCH") writes++;
+  });
+  await page
+    .locator("main")
+    .getByText("Ruby authenticity check", { exact: true })
+    .click();
+  await expect(page.locator(".summary")).toBeVisible();
+  await expect(
+    page.getByText("Check an outcome guarantee", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(
+    /Claude|Haiku|local rubric|tokens|API usage/i,
+  );
+  await expect.poll(() => analyses.get(page)?.model).toMatch(/^claude-/);
+  expect(writes).toBe(0);
+  await fits(page);
+  await page.screenshot({ path: dest + "/claude.png" });
+  await button(page, "History").click();
+  await expect(page.getByRole("dialog")).not.toContainText(
+    /claude|tokens|api usage/i,
+  );
+});
+test("navigation, search, attention filters and personal settings", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await button(page, "Collapse sidebar").click();
+  await button(page, "Expand sidebar").click();
+  await page.getByRole("button", { name: /Drafts to approve 2/ }).click();
+  await expect(page.locator("button.caseRow")).toHaveCount(2);
+  await page.getByRole("button", { name: /Drafts to approve 2/ }).click();
+  await button(page, "Priority alerts").click();
+  await expect(page.locator("dialog .results button").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button(page, "Workspace settings").click();
+  await page.getByLabel("Display name").fill("Reviewer");
+  await page.getByLabel("Compact case list").check();
+  await button(page, "Save preferences").click();
+  await page.reload();
+  await expect(page.locator(".shell.compact")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByLabel("Find a conversation").fill("sapph");
+  await page.keyboard.press("Enter");
+  await button(page, "Search transcript").click();
+  await page.getByLabel("Find in transcript").fill("unclear");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#t3")).toHaveClass(/active/);
+  await button(page, "Close transcript search").click();
+  await expect(page.locator(".wave i")).toHaveCount(116);
+  await button(page, "Play recording").click();
+  await button(page, "Pause recording").click();
+  await button(page, "Forward 10 seconds").click();
+  await expect(
+    page.locator("audio").evaluate((e: HTMLAudioElement) => e.currentTime),
+  ).resolves.toBeGreaterThanOrEqual(10);
+  await button(page, "Back 10 seconds").click();
+  await page.getByRole("link", { name: "Insights", exact: true }).click();
+  await expect(page.getByText("Customer concerns")).toBeVisible();
+  await page.screenshot({ path: dest + "/insights.png" });
+  await page.locator(".pattern button").first().click();
+  await expect(page.locator(".patternList").first()).toBeVisible();
+});
+test("laptop upload, sample controls and chart layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await button(page, "Hide sample cases").click();
+  await expect(page.locator("button.caseRow")).toHaveCount(0);
+  await button(page, "Show sample cases").click();
+  await button(page, "New analysis").click();
+  await button(page, "Chat export").click();
+  await button(page, "Remove certificate.txt").waitFor();
+  await expect(button(page, "Review source")).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: dest + "/new-analysis.png" });
+  await button(page, "Cancel").click();
+  await fits(page);
+});
 test("evidence, correction, approval and reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await fits(page);
   await page.screenshot({ path: dest + "/today.png" });
@@ -54,11 +134,12 @@ test("evidence, correction, approval and reload", async ({ page }) => {
     .locator("main")
     .getByText("Blue sapphire consultation", { exact: true })
     .click();
-  await expect(page.getByRole("article")).toBeVisible();
+  await expect(page.getByRole("article").first()).toBeVisible();
   await expect(page.locator("audio")).toHaveJSProperty("readyState", 4);
   await page.screenshot({ path: dest + "/case.png" });
   await page
     .getByRole("article")
+    .filter({ hasText: "Confirm an unclear detail" })
     .getByText(/unclear\] carats/)
     .click();
   await expect(page.locator("#t3")).toBeFocused();
@@ -125,7 +206,9 @@ test("evidence, correction, approval and reload", async ({ page }) => {
 test("mobile navigation, evidence and filters", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+  ).toBeVisible();
   await fits(page);
   await page.screenshot({ path: dest + "/mobile.png", fullPage: true });
   await page
@@ -161,7 +244,7 @@ test("a phone can run a new analysis with the built-in file, without a login", a
   await expect(page.getByLabel("Reviewer key")).toHaveCount(0);
   await button(page, "Chat export").click();
   await expect(modal.getByLabel("Case title")).toHaveValue(
-    "Synthetic · Ruby certification",
+    "Ruby certification",
   );
   await fits(page);
   await modal.getByRole("checkbox", { name: /permission/ }).check();
@@ -182,7 +265,7 @@ test("a phone can run a new analysis with the built-in file, without a login", a
   await button(page, "Delete case").click();
   await button(page, "Delete permanently").click();
   await expect(
-    page.getByRole("heading", { name: "Today", exact: true }),
+    page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
   ).toBeVisible();
 });
 for (const [label, file, customer, team] of [
@@ -246,7 +329,7 @@ for (const [label, file, customer, team] of [
     await button(page, "Delete case").click();
     await button(page, "Delete permanently").click();
     await expect(
-      page.getByRole("heading", { name: "Today", exact: true }),
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
     ).toBeVisible();
   });
 }

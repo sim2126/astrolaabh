@@ -1,6 +1,38 @@
-$ErrorActionPreference='Stop'
-$ffmpeg = .venv/Scripts/python.exe -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
+$ErrorActionPreference = 'Stop'
+$ffmpeg = .venv/Scripts/python.exe -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
 $delay = [int](Get-Content .local/seek.txt)
-$filter = "[0:v]fps=24,pad=1440:908:0:0:color=0x233f34,subtitles=.local/walk.srt:force_style='Fontname=Arial,Fontsize=8,Outline=0,Shadow=0,MarginV=10,PrimaryColour=&H00FFFFFF'[v];[1:a]atrim=start=10.048:end=15.38,asetpts=PTS-STARTPTS,adelay=$delay[a]"
+$invariant = [Globalization.CultureInfo]::InvariantCulture
+function Read-CaptionTime([string]$stamp) {
+    [int][TimeSpan]::ParseExact($stamp, 'hh\:mm\:ss\,fff', $invariant).TotalMilliseconds
+}
+function Format-CaptionTime([int]$ms) {
+    [TimeSpan]::FromMilliseconds($ms).ToString('hh\:mm\:ss\,fff')
+}
+
+# Keep all user interactions intact. Condense long waits for recognition and inference.
+$removed = 0
+$cuts = @()
+$captions = @()
+$raw = Get-Content -Raw -Encoding UTF8 .local/walk.srt
+foreach ($block in $raw.Trim() -split '\r?\n\r?\n') {
+    $number, $range, $caption = $block -split '\r?\n', 3
+    $start, $end = $range -split ' --> '
+    $a = Read-CaptionTime $start
+    $b = Read-CaptionTime $end
+    $from = $a - $removed
+    if ($caption -match '^(Roles and |The voice clusters |The old approval |FFmpeg normalizes )' -and ($b - $a) -gt 14500) {
+        $keep = if ($caption.StartsWith('FFmpeg')) { 6300 } else { 10300 }
+        $i = [int][Math]::Ceiling(($a + $keep) * 24 / 1000)
+        $j = [int][Math]::Floor(($b - 1200) * 24 / 1000)
+        $cuts += "between(n,$i,$($j-1))"
+        $removed += [int](($j - $i) * 1000 / 24)
+        $caption += '  (Wait shortened)'
+    }
+    $captions += "$number`n$(Format-CaptionTime $from) --> $(Format-CaptionTime ($b - $removed))`n$caption`n"
+    if ($caption.StartsWith('Listen at 00:10')) { $delay = $from }
+}
+[IO.File]::WriteAllText((Join-Path $PWD '.local/walk-edit.srt'), ($captions -join "`n"), [Text.Encoding]::UTF8)
+$edit = if ($cuts.Length) { "select='not($($cuts -join '+'))',setpts=N/(24*TB)," } else { '' }
+$filter = "[0:v]fps=24,${edit}pad=1440:908:0:0:color=0x103e34,subtitles=.local/walk-edit.srt:force_style='Fontname=Arial,Fontsize=8,Outline=0,Shadow=0,MarginV=10,PrimaryColour=&H00FFFFFF'[v];[1:a]atrim=start=10.048:end=15.38,asetpts=PTS-STARTPTS,adelay=$delay[a]"
 & $ffmpeg -loglevel error -y -i .local/walk.webm -i api/demo/consultation.mp3 -filter_complex $filter -map '[v]' -map '[a]' -c:v libx264 -threads 4 -crf 19 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart docs/walkthrough.mp4
 if ($LASTEXITCODE) { throw 'Video encoding failed' }
