@@ -1,4 +1,4 @@
-[00:01] Customer: I want a green stone for a ring. What did we decide?
+[00:01] Customer: I want a green stone for a ring. Which stone would you suggest?
 [00:06] Advisor: I suggest an emerald because you wanted a green stone. I can check the setting with our jeweller.
 [00:15] Customer: Should I order now?
 [00:18] Advisor: Please wait for the size confirmation. I will call you tomorrow.

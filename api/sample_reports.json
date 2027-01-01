@@ -226,7 +226,8 @@
       ],
       "references": [],
       "coverage": 81.2,
-      "score": 29
+      "score": 29,
+      "confirm_weight": true
     }
   },
   "sample-1": {
@@ -763,6 +764,22 @@
           "verification": "Not assessable",
           "reference": "",
           "resolved": false
+        },
+        {
+          "category": "Follow-up",
+          "severity": "normal",
+          "title": "Confirm gemstone weight",
+          "reason": "The recommendation is visible, but the advisor’s intended weight is not clear in this transcript.",
+          "action": "Check the weight with the advisor before sharing a specification.",
+          "evidence": [
+            {
+              "id": "t2",
+              "quote": "I suggest an emerald because you prefer green."
+            }
+          ],
+          "verification": "Not assessable",
+          "reference": "",
+          "resolved": false
         }
       ],
       "excerpts": [
@@ -784,7 +801,8 @@
       ],
       "references": [],
       "coverage": 100.0,
-      "score": 79
+      "score": 79,
+      "confirm_weight": true
     }
   },
   "sample-5": {

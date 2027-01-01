@@ -47,6 +47,7 @@ type Base = {
   channel: Channel;
   kind: string;
   sample: boolean;
+  partial: boolean;
   synthetic?: boolean;
   status: string;
   action: string;
@@ -63,6 +64,9 @@ export type Row = Base & {
   draft: string | null;
   topics: string[];
 };
+export function findingLabel(c: Base, f: Finding) {
+  return c.partial && f.category === "Question" ? "Source check" : f.category;
+}
 export type Index = {
   claude: boolean;
   deepgram: boolean;
@@ -99,7 +103,6 @@ export type Draft = {
 export type Detail = Base & {
   revision: number;
   note: string;
-  partial: boolean;
   files: string[];
   turns: Turn[];
   report: Report | null;

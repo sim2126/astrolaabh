@@ -15,6 +15,10 @@ Chat questions often arrive asynchronously. Understanding and answering them eac
 
 **Not observable** means evidence is insufficient. Its weight reduces coverage. **N/A** excludes an irrelevant criterion from coverage and the score. A support call about delivery can legitimately have no recommendation. A cropped ending cannot establish that someone ignored a question. The UI explicitly notes a missing visible reply.
 
+For a full chat with a clear price and certification request followed by a price alone, **Questions addressed** earns 2/4. Both messages are cited. In a partial chat, an unseen answer makes understanding and question coverage unobservable. The manager sees a source check. The scoring rules also withhold low context-dependent ratings for next steps and rationale on incomplete material. A visible guarantee can still warrant intervention. A top responsible-claims rating requires a matched reference.
+
+For consultations, an unconfirmed gemstone weight prompts a follow-up and a customer clarification. Omission alone does not lower a score. A stated ring size or price does not establish gemstone weight. Check the original advice, especially for multiple stones, unusual units, unclear speakers or a changed recommendation.
+
 - Observed weight = sum of weights with a supported rating from 0 through 4.
 - Applicable weight = sum of all weights except N/A.
 - Coverage = 100 × observed / applicable. No applicable weight gives zero coverage.

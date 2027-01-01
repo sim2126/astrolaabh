@@ -6,6 +6,11 @@ Use a fresh browser profile to see the original synthetic examples. No sign-in o
 
 ## Task 1 · WhatsApp
 
+Try the same exchange twice. The customer asks for a price and a lab certificate. The advisor quotes ₹8,500. These synthetic inputs have the same two messages, but support different decisions about follow-up.
+
+1. In [WhatsApp analysis](https://astrolaabh-seven.vercel.app/#new/whatsapp), choose **Chat export**. Confirm permission, choose **Review source**, check both turns, then **Confirm & analyze** and **Run analysis**. The [full export](../web/public/examples/certificate.txt) belongs under **Open questions**. Click the evidence for both sides of the exchange. Assign someone to verify certificate availability and reply.
+2. Repeat with **Screenshot**. Compare the [image](../web/public/examples/price.png) with the extracted messages. Leave this excerpt incomplete. For this example, confirm **Left** as **Customer** and **Right** as **Team**. The question belongs under **Source checks**. The next action is to check the rest of the chat. The missing reply cannot justify a low score.
+
 | What to inspect | How to reproduce it |
 | --- | --- |
 | Exported conversations | Choose [New WhatsApp analysis](https://astrolaabh-seven.vercel.app/#new/whatsapp), then **Chat export**, or upload a [short TXT](../samples/03-guarantee.txt). Confirm permission, inspect the messages, confirm the roles and run the analysis. |
@@ -18,7 +23,7 @@ Use a fresh browser profile to see the original synthetic examples. No sign-in o
 
 | What to inspect | How to reproduce it |
 | --- | --- |
-| Meet fallback | Open [Google Meet import](https://astrolaabh-seven.vercel.app/#new/meet) and choose **Meet transcript**. Inspect the emerald recommendation and the reason given, then compare the internal report with **Customer draft**. This is a synthetic transcript. The app imports a permitted artifact. No live meeting was joined or captured. |
+| Meet fallback | Open [Google Meet import](https://astrolaabh-seven.vercel.app/#new/meet) and choose **Meet transcript**. The [synthetic transcript](../web/public/examples/consultation.txt) gives a reason for an emerald, asks the customer to wait for size confirmation and promises a call tomorrow. Check the management findings and **Customer draft**. Ring size does not establish gemstone weight. The draft should ask the customer to confirm the weight and keep internal ratings private. No live meeting was joined or captured. |
 | External call | Open [Recording upload](https://astrolaabh-seven.vercel.app/#new/recording), choose **Support call**, or upload the [sales MP4](../samples/24-sales.mp4). Verify the type before submitting. Play the recording and confirm speaker labels or leave them unconfirmed. Check the quoted evidence, next steps and how the rubric handles non-consultation calls. |
 | Unclear advice | Open the [sapphire sample](https://astrolaabh-seven.vercel.app/#case/sample-0). The source is hand-aligned for this exercise. Click the quote at 00:10 and check how the draft handles an unconfirmed quantity. |
 | Approval and correction | In the synthetic example, approve the first safe draft. Edit the third turn to match the recording, mark the uncertainty checked and confirm the corrected source. The prior approval is retired. Approve the new version and test the WhatsApp and email copies after reloading. The app sends nothing. |

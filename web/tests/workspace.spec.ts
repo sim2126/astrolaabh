@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-const dest = "../docs/screens";
+const dest = process.env.TEST_SCREEN_DIR || "../docs/screens";
 const liveClaude = process.env.TEST_CLAUDE === "yes";
 mkdirSync(dest, { recursive: true });
 const button = (p: Page, name: string) =>
@@ -35,6 +35,27 @@ async function checkEngine(p: Page) {
   if (liveClaude) {
     await expect.poll(() => analyses.get(p)?.tokens).toBeGreaterThan(0);
     expect(analyses.get(p)?.model).toMatch(/^claude-/);
+  }
+}
+async function checkTriage(page: Page, partial: boolean) {
+  const url = page.url();
+  const row = page.locator("button.caseRow").filter({
+    hasText: partial ? "Ruby certification · excerpt" : "Ruby certification",
+  });
+  try {
+    await button(page, "Back to list").click();
+    await expect(row).toHaveCount(1);
+    for (const [label, visible] of [
+      [/Open questions \d/, !partial],
+      [/Source checks \d/, partial],
+      [/High priority \d/, !partial],
+    ] as const) {
+      await page.getByRole("button", { name: label }).click();
+      await expect(row).toHaveCount(visible ? 1 : 0);
+    }
+  } finally {
+    await page.goto(url);
+    await expect(button(page, "History")).toBeVisible();
   }
 }
 test("sample opens an existing AI assessment with no extra step", async ({
@@ -136,7 +157,9 @@ test("opening an editor and saving unchanged preserves the approved copy", async
   await button(page, "Save source").click();
   await expect(button(page, "Edit source")).toBeVisible();
   await expect(button(page, "Copy approved")).toBeEnabled();
-  await expect(page.locator(".preview")).toHaveText(recap, { useInnerText: true });
+  await expect(page.locator(".preview")).toHaveText(recap, {
+    useInnerText: true,
+  });
   await page.reload();
   await button(page, "Customer draft").click();
   await expect(button(page, "Copy approved")).toBeEnabled();
@@ -185,6 +208,11 @@ test("Meet recap preserves the recommendation and promised callback", async ({
   await button(page, "Run analysis").click();
   try {
     await checkEngine(page);
+    await expect(page.locator(".finding")).not.toHaveCount(0);
+    await expect(
+      page.locator(".finding").filter({ hasText: "Question ·" }),
+    ).toHaveCount(0);
+    await expect(page.locator(".reportBody")).toContainText(/weight/i);
     await button(page, "Customer draft").click();
     await expect(page.locator(".preview")).toContainText(
       "emerald because you wanted a green stone",
@@ -192,6 +220,26 @@ test("Meet recap preserves the recommendation and promised callback", async ({
     await expect(page.locator(".preview")).toContainText(
       "Please wait for the size confirmation. I will call you tomorrow.",
     );
+    await expect(page.locator(".preview")).toContainText(
+      "gemstone weight is unconfirmed",
+    );
+    await expect(page.locator(".preview")).not.toContainText(
+      /carats?|ratti|scores?|coach|severity|priority/i,
+    );
+    await button(page, "Approve draft").click();
+    for (const medium of ["WhatsApp", "Email"]) {
+      await button(page, medium).click();
+      await button(page, "Copy approved").click();
+      await expect(page.getByRole("status")).toContainText("copied");
+      await expect
+        .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+        .toContain("gemstone weight is unconfirmed");
+      if (medium === "Email") {
+        await expect
+          .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+          .toContain("Warm regards");
+      }
+    }
   } finally {
     await button(page, "History").click();
     await button(page, "Delete case").click();
@@ -310,6 +358,9 @@ test("evidence, correction, approval and reload", async ({ page }) => {
   ).toBeVisible();
   await button(page, "Customer draft").click();
   await expect(page.locator(".preview")).toContainText("Five carats.");
+  await expect(page.locator(".preview")).not.toContainText(
+    "weight is unconfirmed",
+  );
   await button(page, "Approve draft").click();
   await expect(button(page, "Copy approved")).toBeVisible();
   await page.reload();
@@ -392,6 +443,15 @@ test("a phone can run a new analysis with the built-in file, without a login", a
   await fits(page);
   await button(page, "Run analysis").click();
   await checkEngine(page);
+  const certificate = page
+    .locator(".finding")
+    .filter({ hasText: "Certification question unanswered" });
+  await expect(certificate).toContainText(/lab certificate/);
+  await expect(certificate).toContainText("₹8,500");
+  await expect(certificate).toContainText("follow up");
+  await expect(certificate).toHaveClass(/high/);
+  await expect(page.locator(".questions summary")).toContainText("1 passage");
+  await checkTriage(page, false);
   await expect(page.getByText("Score breakdown", { exact: false })).toBeVisible(
     { timeout: 65000 },
   );
@@ -402,6 +462,51 @@ test("a phone can run a new analysis with the built-in file, without a login", a
   await expect(
     page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
   ).toBeVisible();
+});
+test("a cropped chat prompts a context check without a penalty for an unseen reply", async ({
+  page,
+}) => {
+  await page.goto("/#new/whatsapp");
+  const modal = page.getByRole("dialog");
+  await button(page, "Screenshot").click();
+  await expect(
+    modal.getByLabel(/Screenshots start as incomplete/),
+  ).toBeChecked();
+  await modal.getByRole("checkbox", { name: /permission/ }).check();
+  await button(page, "Review source").click();
+  await expect(button(page, "Confirm & analyze")).toBeVisible({
+    timeout: 55000,
+  });
+  await button(page, "Confirm & analyze").click();
+  await page.getByLabel("Confirm role for Left").selectOption("customer");
+  await page.getByLabel("Confirm role for Right").selectOption("team");
+  await button(page, "Run analysis").click();
+  try {
+    await checkEngine(page);
+    const check = page
+      .locator(".finding")
+      .filter({ hasText: "Certification reply not visible" });
+    await expect(check).toHaveClass(/normal/);
+    await expect(check).toContainText("Source check");
+    await expect(check).toContainText("rest of the chat");
+    await expect(check).toContainText(/lab certificate/);
+    await expect(check).toContainText("8,500");
+    await page.locator(".breakdown > summary").click();
+    for (const key of ["Understanding the customer", "Questions addressed"]) {
+      await expect(
+        page.locator(".criterion").filter({ hasText: key }),
+      ).toContainText("Not observable");
+    }
+    await fits(page);
+    await checkTriage(page, true);
+  } finally {
+    await button(page, "History").click();
+    await button(page, "Delete case").click();
+    await button(page, "Delete permanently").click();
+    await expect(
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+    ).toBeVisible();
+  }
 });
 for (const [label, file, customer, team] of [
   ["WhatsApp", "04-reference.txt", "Customer", "Team"],

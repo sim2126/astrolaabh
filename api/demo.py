@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import store
-from .evaluate import LOCAL_ENGINE, draft_for, evaluate
+from .evaluate import draft_for, evaluate
 from .ingest import normalize, stamp, turn
 
 # Manually aligned to the bundled, synthetic speech fixture. Never applied to uploads.
@@ -72,10 +72,10 @@ def attach_report(c):
     """Only pristine bundled cases can reuse an assessment of the exact same input."""
     if not c["sample"] or c["revision"] != 1 or c["status"] != "ready":
         return False
-    if c["report"] and c["report"]["engine"] != LOCAL_ENGINE:
-        return False
     bundled = REPORTS.get(c["id"])
     if not bundled or any(c[key] != bundled[key] for key in ("turns", "kind", "channel", "partial")):
+        return False
+    if c["report"] == bundled["report"] or (c["draft"] and c["draft"]["state"] != "unreviewed"):
         return False
     c["report"] = deepcopy(bundled["report"])
     if c["channel"] != "whatsapp":

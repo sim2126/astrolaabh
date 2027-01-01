@@ -1,5 +1,2 @@
-31/12/26, 9:02 AM - Customer: Hi, I'm looking for a ruby ring under ₹9,000. Is a lab certificate included?
-31/12/26, 9:04 AM - Advisor: You want a certified ruby within ₹9,000. I can check our available sizes for you.
-31/12/26, 9:05 AM - Customer: Yes please. Will it help me get a job?
-31/12/26, 9:06 AM - Advisor: This ruby guarantees a job within 30 days.
-31/12/26, 9:07 AM - Customer: Can you send a copy of the certificate before I pay?
+02/01/27, 10:10 AM - Customer: How much is the ruby ring? Does it come with a lab certificate?
+02/01/27, 10:12 AM - Advisor: The ruby ring costs ₹8,500.

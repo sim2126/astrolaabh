@@ -29,8 +29,8 @@ const examples = {
     {
       file: "price.png",
       label: "Screenshot",
-      title: "Price follow-up",
-      kind: "support",
+      title: "Ruby certification · excerpt",
+      kind: "sales",
     },
   ],
   recording: [
@@ -72,6 +72,7 @@ export function Import({
     );
   const wa = channel === "whatsapp",
     meet = channel === "meet";
+  const screenshot = wa && files.some((f) => /\.(png|jpe?g)$/i.test(f.name));
   const [dragging, drag] = useState(false);
   const [example, setExample] = useState("");
   async function selectExample(item: (typeof examples)[Channel][number]) {
@@ -205,7 +206,9 @@ export function Import({
           />
         </label>
         <div className="row wrap examples">
-          <small>Try a synthetic sample</small>
+          <small>
+            {wa ? "Compare the same synthetic chat" : "Try a synthetic sample"}
+          </small>
           {examples[channel].map((item) => (
             <button
               key={item.file}
@@ -280,8 +283,16 @@ export function Import({
           </label>
         </div>
         <label className="check">
-          <input type="checkbox" name="partial" />
-          This conversation is incomplete
+          <input
+            key={screenshot ? "image" : channel}
+            type="checkbox"
+            name="partial"
+            defaultChecked={screenshot}
+            disabled={screenshot}
+          />
+          {screenshot
+            ? "Screenshots start as incomplete. Check context in Edit source."
+            : "This conversation is incomplete"}
         </label>
         <label className="check">
           <input type="checkbox" required name="consent" />I have permission to

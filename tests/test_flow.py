@@ -314,7 +314,9 @@ def test_passwordless_upload_isolation(client, monkeypatch):
     client.headers["X-Demo"] = "a" * 32
     c = post(client, body, synthetic=True).raise_for_status().json()
     path = "/cases/" + c["id"]
-    assert not c["sample"] and c["synthetic"] and len(c["turns"]) == 5
+    assert not c["sample"] and c["synthetic"]
+    assert [t["speaker"] for t in c["turns"]] == ["Customer", "Advisor"]
+    assert "lab certificate" in c["turns"][0]["text"] and "₹8,500" in c["turns"][1]["text"]
     index = client.get("/cases").json()
     assert not index["locked"] and not index["private"] and index["cases"][0]["sample"]
     assert client.get(path + "/media/0").content == body
@@ -330,6 +332,7 @@ def test_passwordless_upload_isolation(client, monkeypatch):
     patch(client, c, "evaluate", turns=edits).raise_for_status()
     evaluated = client.get(path).json()
     assert evaluated["status"] == "ready" and evaluated["report"]["findings"]
+    assert evaluated["report"]["findings"][0]["title"] == "Certification question unanswered"
     client.headers["X-Demo"] = "b" * 32
     for suffix in ("", "/media/0", "/copy/email?revision=1"):
         assert client.get(path + suffix).status_code == 404

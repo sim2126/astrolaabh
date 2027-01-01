@@ -24,7 +24,15 @@ import {
   MessageSquareText,
   Clock3,
 } from "lucide-react";
-import { Row, channels, Channel, ChannelIcon, Status, elapsed } from "./common";
+import {
+  Row,
+  channels,
+  Channel,
+  ChannelIcon,
+  Status,
+  elapsed,
+  findingLabel,
+} from "./common";
 import { Gauge, Landscape } from "./art";
 function issues(c: Row) {
   return c.findings.filter((f) => !f.resolved);
@@ -50,14 +58,16 @@ const metrics = [
   {
     label: "Open questions",
     icon: MessageCircleQuestion,
-    check: (c: Row) => issues(c).some((f) => f.category === "Question"),
+    check: (c: Row) => issues(c).some((f) => findingLabel(c, f) === "Question"),
   },
   {
     label: "Source checks",
     icon: ScanText,
     check: (c: Row) =>
       c.status === "review" ||
-      issues(c).some((f) => f.category === "Clarification"),
+      issues(c).some((f) =>
+        ["Clarification", "Source check"].includes(findingLabel(c, f)),
+      ),
   },
   {
     label: "Drafts to approve",
@@ -506,7 +516,7 @@ function Insights({ rows, go }: { rows: Row[]; go: (id: string) => void }) {
     {
       title: "Review findings",
       icon: TriangleAlert,
-      values: (c: Row) => c.findings.map((f) => f.category),
+      values: (c: Row) => c.findings.map((f) => findingLabel(c, f)),
     },
     {
       title: "Team members",

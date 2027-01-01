@@ -8,6 +8,8 @@ A workspace for checking customer conversations, acting on open questions and ap
 
 ## Try it in two minutes
 
+Compare two decisions in [WhatsApp analysis](https://astrolaabh-seven.vercel.app/#new/whatsapp). **Chat export** and **Screenshot** show the same price quote. In the full export, follow up on the unanswered certificate question. In the screenshot, check for more messages before judging the reply. Then use [Meet transcript](https://astrolaabh-seven.vercel.app/#new/meet) to compare the management assessment with the customer recap. The advisor recommends an emerald and gives a reason. The customer still needs to confirm its weight. See the [step-by-step checks](docs/review.md).
+
 The [interactive guide](https://astrolaabh-seven.vercel.app/#guide) opens the examples in your browser. The [captioned video](docs/walkthrough.mp4) also works offline. It shows synthetic inputs, including both Google Meet transcript import and external call upload.
 
 Open [Ruby authenticity check](https://astrolaabh-seven.vercel.app/#case/sample-1) for an example of a critical finding. Select the quotation to see the exact message behind the flag. Open **Score breakdown** to inspect the six criteria, their weights, reasons and evidence. These labeled synthetic examples open with saved assessments.

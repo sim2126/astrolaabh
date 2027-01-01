@@ -45,6 +45,7 @@ import {
   Ref,
   Turn,
   Draft,
+  findingLabel,
   Status,
   channels,
   ChannelIcon,
@@ -772,7 +773,13 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                           <details className="questions">
                             <summary>
                               <MessageSquare size={16} />
-                              Key questions <span>{r.questions.length}</span>
+                              Key questions
+                              <span>
+                                {r.questions.length}{" "}
+                                {r.questions.length === 1
+                                  ? "passage"
+                                  : "passages"}
+                              </span>
                               <ChevronDown size={15} />
                             </summary>
                             <Evidence refs={r.questions} />
@@ -801,7 +808,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                             <div className="row apart">
                               <small className={f.severity}>
                                 <i className={"dot " + f.severity} />
-                                {f.category} ·{" "}
+                                {findingLabel(c, f)} ·{" "}
                                 {f.resolved
                                   ? "Resolved"
                                   : f.severity === "normal"

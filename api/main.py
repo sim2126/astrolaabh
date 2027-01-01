@@ -134,6 +134,7 @@ def summary(c):
                 "title",
                 "channel",
                 "kind",
+                "partial",
                 "status",
                 "action",
                 "owner",

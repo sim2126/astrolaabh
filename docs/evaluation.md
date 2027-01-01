@@ -18,6 +18,19 @@ The first call assessment incorrectly marked the delivery question open, citing 
 
 During a sample review Claude sometimes appended a translation to a question ID. Validation rejected that report. The model now receives an explicit set of valid turn IDs for each transcript. A separate consultation test showed a corrected measurement being withheld when missing justification was treated as ambiguous wording. The assessment instructions now separate coaching opportunities from unclear or conflicting source facts. The draft still excludes quantities flagged as ambiguous.
 
+### Paired chat and consultation checks
+
+On 2 January 2027 we exercised the [built-in samples](../web/public/examples/) through the public site in fresh Chrome sessions. Earlier tests exposed two problems. One model run reduced understanding to 2/4 for a missing reply in a screenshot. The customer recap also used a generic request for clarification and a model run treated “please wait” as an unanswered timing question.
+
+| Synthetic input | What the reviewer could verify after the changes |
+| --- | --- |
+| Complete export, price and certificate requested | A high-priority question quoted both the request and the ₹8,500 reply. The next action was to check certification and reply. The case appeared under **Open questions**. |
+| Same exchange as an image | The two extracted messages could be inspected. The missing reply was routed to **Source checks**. Understanding and questions addressed were both unobservable. The case stayed out of **High priority** and **Open questions**. |
+| Emerald consultation transcript | The management report flagged unconfirmed weight. The customer recap preserved the recommendation and reason, the wait for size confirmation and the promised callback. Both approved copies requested weight confirmation. No amount was invented. |
+| Sapphire recording with an unclear turn | The unconfirmed quantity stayed out. After listening, correcting the turn and rerunning the report, the approved recap included “Five carats.” and no longer asked for weight confirmation. |
+
+The model checks the individual parts of a question. An additional text check covers a clear price and certificate request followed by a price-only reply at the end of a chat. A consultation check looks for a gemstone recommendation and a supported measurement in the advisor’s speech. These rules cover common phrases and units. They can miss indirect wording and can associate a measurement with the wrong item when several stones are discussed. Check the transcript before approving. The original wording and its context matter.
+
 ## Local benchmark
 
 [Expected labels and scripts](../samples/expected.json) were specified before running evaluation. The 25 cases comprise 18 text exports, a Meet-style transcript, two browser-rendered screenshots and four synthesized audio/video files. Each entry lists a file stem, customer speech, response, expected flags and expected source IDs. Q means a question has no substantive visible reply. C means a potentially misleading claim or an exact catalog conflict. Empty means neither flag was expected. These labels do not exhaustively annotate all coaching opportunities.
@@ -60,7 +73,7 @@ Word error rate uses jiwer after lowercasing and removing punctuation, with the 
 
 ## Hosted checks
 
-**25 automated API and logic tests passed.** See [test source](../tests/test_flow.py). They cover parser formats, 501 messages, byte and MIME rejection, corrupt media, contextual overlap, score thresholds, N/A, mismatched references, missing context, browser isolation, duplicates, stale writes, failed extraction and retry, contradictory amounts, injection, approval and reload. They also check role confirmation, evidence for open questions, exact turn IDs in the model response schema, exact sample matching, preservation of previous approvals, media access, burst recovery and explicit provider selection. The Anthropic and Deepgram contract tests use simulated responses. The live Claude checks above are separate.
+**38 automated API and logic tests passed.** See [workflow tests](../tests/test_flow.py) and [management and recap decisions](../tests/test_decisions.py). They cover parser formats, 501 messages, byte and MIME rejection, corrupt media, contextual overlap, score thresholds, N/A, mismatched references, missing context, browser isolation, duplicates, stale writes, failed extraction and retry, contradictory amounts, injection, approval and reload. They also check role confirmation, evidence for open questions, exact turn IDs in the model response schema, exact sample matching, preservation of previous approvals, media access, burst recovery and explicit provider selection. The Anthropic and Deepgram contract tests use simulated responses. The live Claude checks above are separate.
 
 **The 31 December run covered 11 hosted Chrome scenarios in 3.4 minutes.** The [browser suite](../web/tests/workspace.spec.ts) checked that the [critical case](screens/claude.png) opens with its saved AI assessment and without a write or provider prompt. It tested the sidebar, alerts, filters, keyboard search, saved preferences, [Insights](screens/insights.png) and transcript search. On the sapphire case, selecting a quote moved playback to 00:10. Correcting the measurement retired the old approval. The approved replacement still included the corrected amount after reload. The copy checks covered both WhatsApp and email, and the follow-up owner persisted.
 
@@ -68,7 +81,9 @@ A fresh mobile browser uploaded the built-in chat export, confirmed speaker role
 
 A separate hosted browser check opened Today, the recording review and the upload dialog at nine viewport sizes between 320 × 600 and 1536 × 864. There was no horizontal overflow in the page, source pane, report pane or form. Returning from a case kept the active filter. The motion preference stopped the interface animations. These checks used desktop Chrome with resized viewports.
 
-**All 15 hosted Chrome scenarios passed across the 2 January run and the focused rerun.** The original run had 14 passes in 3.9 minutes. The new tests added coverage for the Meet callback and the disclaimer case, unchanged approval after saving both editors, and public video playback, seeking and navigation into the guide. The unchanged-approval check initially compared rendered line breaks with raw DOM text. After switching both sides to rendered text, it passed in a focused rerun, including after reload.
+**All 16 hosted Chrome scenarios passed in 3.5 minutes on 2 January.** The expanded suite checks the paired WhatsApp inputs and the manager’s queue filters, speaker confirmation, a missing weight, both copy formats, an explicit refusal to promise an outcome and a newly confirmed quantity. These are synthetic functional tests. Individual model assessments can vary.
+
+**An earlier 2 January run and focused rerun covered 15 Chrome scenarios.** The original run had 14 passes in 3.9 minutes. The new tests added coverage for the Meet callback and the disclaimer case, unchanged approval after saving both editors, and public video playback, seeking and navigation into the guide. The unchanged-approval check initially compared rendered line breaks with raw DOM text. After switching both sides to rendered text, it passed in a focused rerun, including after reload.
 
 The [chaptered walkthrough](https://astrolaabh-seven.vercel.app/walkthrough/) was recorded in a fresh browser workspace on the public deployment using synthetic material. It shows WhatsApp TXT and PNG processing, a Meet transcript import, a new support WAV, playback and correction of a separate hand-aligned sample, approval, reload and Insights. Captions mark shortened waits. The four temporary uploads were removed after capture.
 
