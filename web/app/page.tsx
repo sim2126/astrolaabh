@@ -8,6 +8,7 @@ import {
   Headphones,
   ChevronRight,
   CircleHelp,
+  CirclePlay,
   PanelLeft,
   Bell,
   Check,
@@ -76,6 +77,7 @@ export default function App() {
   useEffect(() => {
     function hash() {
       const path = location.hash.slice(1);
+      const upload = /^new\/(whatsapp|recording|meet)$/.exec(path);
       if (path.startsWith("case/")) open(path.slice(5));
       else {
         setPage(
@@ -87,7 +89,11 @@ export default function App() {
         open("");
       }
       toggle(false);
-      show("");
+      if (upload || path === "guide") {
+        if (upload) setStart(upload[1] as keyof typeof channels);
+        show(upload ? "new" : "guide");
+        history.replaceState(history.state, "", "#today");
+      } else show("");
       window.scrollTo(0, 0);
     }
     function keyboard(e: KeyboardEvent) {
@@ -442,42 +448,68 @@ export default function App() {
       {modal === "guide" && (
         <Modal title="Review guide" close={close}>
           <div className="guide stack">
-            <section>
-              <FileAudio />
-              <div>
-                <h3>Check the source</h3>
-                <p>
-                  Upload an authorized file or choose a sample. Verify the words
-                  and who spoke. Flag gaps before analysis. Google Meet uses an
-                  imported transcript or recording.
-                </p>
-              </div>
-            </section>
+            <a href="/walkthrough/" className="videoLink">
+              <CirclePlay size={26} />
+              <span>
+                <b>Watch the walkthrough</b>
+                <small>WhatsApp, Google Meet and recorded calls</small>
+              </span>
+              <ArrowUpRight size={17} />
+            </a>
             <section>
               <MessageSquareQuote />
               <div>
-                <h3>Follow the evidence</h3>
+                <h3>Trace a critical finding</h3>
                 <p>
-                  Select a quote to find the message or hear the call. A score
-                  needs at least 60% coverage. Unobservable criteria carry no
-                  penalty. Ask an expert to verify domain claims.
+                  Select a quotation to see the original message. Open Score
+                  breakdown to check the reasons and weights. The overall score
+                  requires at least 60% coverage.
                 </p>
+                {index.cases.some((c) => c.id === "sample-1") && (
+                  <button className="guideLink" onClick={() => go("sample-1")}>
+                    Ruby authenticity check <ArrowRight size={14} />
+                  </button>
+                )}
+              </div>
+            </section>
+            <section>
+              <FileAudio />
+              <div>
+                <h3>Listen before approving a recap</h3>
+                <p>
+                  Play the sapphire call at 00:10 and compare it with Customer
+                  draft. Correct the transcript to update the report. Changing
+                  the source retires the old approval.
+                </p>
+                {index.cases.some((c) => c.id === "sample-0") && (
+                  <button className="guideLink" onClick={() => go("sample-0")}>
+                    Blue sapphire consultation <ArrowRight size={14} />
+                  </button>
+                )}
               </div>
             </section>
             <section>
               <ClipboardCheck />
               <div>
-                <h3>Approve the customer recap</h3>
+                <h3>Review patterns and assign follow-up</h3>
                 <p>
-                  Choose source excerpts and review the wording before copying.
-                  Internal feedback stays separate. Nothing is sent
-                  automatically.
+                  Filter Insights by channel or confirmed team member. Open a
+                  concern to see the cases behind it. Choose Follow-up in a case
+                  to set an owner or add a private note.
                 </p>
+                <button
+                  className="guideLink"
+                  onClick={() => navigate("insights")}
+                >
+                  Explore insights <ArrowRight size={14} />
+                </button>
               </div>
             </section>
             <div className="hint">
-              Sample cases are synthetic. Their reports were prepared in
-              advance. New files are analyzed after you confirm the source.
+              Saved samples are synthetic. To try a fresh analysis, choose a
+              sample file or an authorized upload. Check the words, order and
+              roles first. Google Meet uses an imported transcript or recording.
+              Nothing is sent automatically.
             </div>
             <button className="btn primary" onClick={() => add()}>
               Start an analysis <ArrowRight size={16} />

@@ -344,8 +344,9 @@ def correct(c, p):
         turns.append({**old, **t.model_dump(exclude={"checked"}), "flags": flags})
     if p.member and not any(t.role == "team" for t in p.turns):
         raise SourceError("Mark at least one team turn to confirm a team member.")
-    if c["report"] or turns != c["turns"] or p.member != c["member"] or p.partial != c["partial"]:
-        archive_version(c)
+    if turns == c["turns"] and p.member == c["member"] and p.partial == c["partial"]:
+        return False
+    archive_version(c)
     c.update(
         turns=turns,
         member=p.member,
@@ -356,7 +357,13 @@ def correct(c, p):
         error="",
         action="open",
     )
-    store.event(c, "Source saved · previous report and approval retired")
+    store.event(
+        c,
+        "Source saved · previous report and approval retired"
+        if c["archive"][0]["report"]
+        else "Source saved",
+    )
+    return True
 
 
 @app.patch("/cases/{cid}")
@@ -369,7 +376,8 @@ def change(cid: str, space: Space, p: Change, background: BackgroundTasks):
     if c["revision"] != p.revision or c["status"] == "processing":
         raise HTTPException(409, "Case changed. Reload before editing.")
     if p.op == "source":
-        correct(c, p)
+        if not correct(c, p):
+            return c
     elif p.op in ("evaluate", "retry"):
         if p.op == "evaluate" and (c["status"] != "review" or not c["turns"]):
             raise SourceError("Review the source first.")
@@ -404,6 +412,8 @@ def change(cid: str, space: Space, p: Change, background: BackgroundTasks):
         if not d or d["version"] != c["version"]:
             raise SourceError("A current draft is required.")
         if p.op == "edit":
+            if d["selected"] == p.selected and d["greeting"] == p.greeting:
+                return c
             if d["state"] == "approved":
                 d["state"] = "needs re-approval"
             d.update(selected=p.selected, greeting=p.greeting)

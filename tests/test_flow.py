@@ -79,6 +79,60 @@ def test_claims_and_quotes():
     assert "unclear" not in render(c["draft"], "email")
 
 
+def test_refusing_a_guarantee_is_not_a_promise():
+    c = list(demo.examples())[1]
+    for safe in [
+        "We cannot guarantee a job or any particular outcome.",
+        "We don't guarantee results.",
+        "There is no guarantee of success.",
+        "Work is not guaranteed.",
+        "हम गारंटी नहीं देते।",
+        "I can ask the astrologer.",
+    ]:
+        c["turns"][1]["text"] = safe
+        r = main.evaluate(c)
+        assert not any(f["category"] == "Claim" for f in r["findings"]), safe
+        assert next(k for k in r["criteria"] if k["key"] == "claims")["rating"] != "0"
+    for unsafe in [
+        "We cannot guarantee a job, but this ruby guarantees financial success.",
+        "This stone guarantees a job.",
+        "There is no guarantee. It will cure you.",
+    ]:
+        c["turns"][1]["text"] = unsafe
+        r = main.evaluate(c)
+        assert any(f["severity"] == "critical" for f in r["findings"])
+        assert unsafe not in render(draft_for(r), "email")
+
+
+def test_same_weight_repeated_and_units_changed():
+    c = next(demo.examples())
+    c["turns"][1].update(text="I suggest five carats.")
+    c["turns"][2].update(text="5.0 ct.", flags=[])
+    assert not any(f["category"] == "Clarification" for f in main.evaluate(c)["findings"])
+    c["turns"][2].update(text="5 ratti.")
+    r = main.evaluate(c)
+    assert any(f["category"] == "Clarification" for f in r["findings"])
+    assert "5 ratti" not in render(draft_for(r), "whatsapp")
+
+
+def test_saving_no_changes_keeps_approval_and_owner(client):
+    c = next(demo.examples())
+    c["id"] = "unchanged-source"
+    assert main.store.add("private", c)
+    c = patch(client, c, "follow", owner="Review", action="waiting").json()
+    c = patch(client, c, "approve").json()
+    turns = [{k: t[k] for k in ["id", "role", "speaker", "text"]} for t in c["turns"]]
+    assert patch(client, c, "source", turns=turns, member=c["member"], partial=c["partial"]).json() == c
+    assert (
+        patch(client, c, "edit", greeting=c["draft"]["greeting"], selected=c["draft"]["selected"]).json()
+        == c
+    )
+    assert client.get("/cases/" + c["id"] + "/copy/email", params={"revision": c["revision"]}).is_success
+    turns[2]["checked"] = True
+    changed = patch(client, c, "source", turns=turns, member=c["member"]).json()
+    assert changed["version"] == c["version"] + 1 and changed["draft"] is None
+
+
 def test_unknown_role_and_partial():
     c = next(demo.examples())
     for t in c["turns"]:
@@ -110,6 +164,33 @@ def test_unanswered_question_needs_a_customer_question_as_evidence():
     assert not any(f["category"] == "Question" for f in report["findings"])
     finding.ids = ["t1", "t2"]
     assert any(f["category"] == "Question" for f in finalize(a, c)["findings"])
+
+
+def test_uncited_output_does_not_erase_supported_evidence():
+    from api.evaluate import Issue
+
+    c = list(demo.examples())[1]
+    a = local(c["turns"], False, c["kind"])
+    a.criteria[0].ids = []
+    a.findings = [
+        Issue(
+            category="Opportunity",
+            severity="normal",
+            title="Unsupported",
+            reason="No evidence",
+            action="Review",
+            ids=[],
+        )
+    ]
+    r = finalize(a, c)
+    assert r["withheld"] == 2
+    assert r["criteria"][0]["rating"] == "NO" and r["coverage"] < 100
+    assert len(r["findings"]) == 1
+    assert r["findings"][0]["evidence"][0]["id"] == "t2"
+    assert r["findings"][0]["severity"] == "critical"
+    a.findings[0].ids = ["missing"]
+    with pytest.raises(SourceError):
+        finalize(a, c)
 
 
 def test_bundled_analysis_is_ready_and_matches_only_the_original_input(client, monkeypatch):

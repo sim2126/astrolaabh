@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node stage-video.mjs",
     "dev": "next dev",
+    "prebuild": "node stage-video.mjs",
     "build": "next build",
     "check": "tsc --noEmit",
     "test": "playwright test"

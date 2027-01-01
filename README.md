@@ -1,6 +1,6 @@
 # AstroLaabh · Conversation intelligence
 
-[Open the demo](https://astrolaabh-seven.vercel.app) · [Watch the walkthrough](docs/walkthrough.mp4) · [Founder note](docs/pilot.md) · [Test report](docs/evaluation.md) · [Rubric](docs/rubric.md)
+[Open the demo](https://astrolaabh-seven.vercel.app) · [Watch the walkthrough](https://astrolaabh-seven.vercel.app/walkthrough/) · [Assignment checklist](docs/review.md) · [Founder note](docs/pilot.md) · [Test report](docs/evaluation.md) · [Rubric](docs/rubric.md)
 
 A workspace for checking customer conversations, acting on open questions and approving source-backed call recaps. Start on **Today**. Select a case, open a finding and follow the quotation to the original turn. Each score has a rationale, evidence and a visible coverage limit.
 
@@ -8,15 +8,17 @@ A workspace for checking customer conversations, acting on open questions and ap
 
 ## Try it in two minutes
 
-Open **Ruby authenticity check** for an example of a critical finding. Select the quotation to see the exact message behind the flag. Open **Score breakdown** to inspect the six criteria, their weights, reasons and evidence. These labeled synthetic examples open with saved assessments.
+The [interactive guide](https://astrolaabh-seven.vercel.app/#guide) opens the examples in your browser. The [captioned video](docs/walkthrough.mp4) also works offline. It shows synthetic inputs, including both Google Meet transcript import and external call upload.
 
-1. Open **Blue sapphire consultation** in a fresh browser session. All preloaded records are synthetic. The four utterances in this particular case were aligned by hand to an included speech clip. A missing amount is intentional.
+Open [Ruby authenticity check](https://astrolaabh-seven.vercel.app/#case/sample-1) for an example of a critical finding. Select the quotation to see the exact message behind the flag. Open **Score breakdown** to inspect the six criteria, their weights, reasons and evidence. These labeled synthetic examples open with saved assessments.
+
+1. Open [Blue sapphire consultation](https://astrolaabh-seven.vercel.app/#case/sample-0) in a fresh browser session. All preloaded records are synthetic. The four utterances in this particular case were aligned by hand to an included speech clip. A missing amount is intentional.
 2. Click the quotation at 00:10. Listen, then inspect **Customer draft**. The unclear amount is omitted. Try approving the clarification version.
 3. Use **Edit source**, change the third turn to `Five carats.`, mark it checked, save and confirm. The old approval is retired. Check **History** for prior text and saved selections.
 4. Review the new draft, adjust the greeting or included source passages, approve, reload, then copy either format. The server checks the revision again. There is no send action.
 5. In **Follow-up**, assign a reviewer and record a note. Resolve or reopen an individual finding separately. Use **Insights** to see repeated concerns by channel, date and confirmed team member. Hide samples when inspecting a real pilot.
 
-**The reviewer only needs the [demo link](https://astrolaabh-seven.vercel.app).** For a fresh AI analysis, select **New analysis** → **Chat export**, confirm permission and choose **Review source**. Check the messages and select **Confirm & analyze**. Verify the suggested roles and select **Run analysis**. The screenshot, support call and Meet transcript options also upload real synthetic files. Each one passes through the same workflow as a file selected from disk.
+**The reviewer only needs the [demo link](https://astrolaabh-seven.vercel.app).** For a fresh AI analysis, select [New analysis](https://astrolaabh-seven.vercel.app/#new/whatsapp) → **Chat export**, confirm permission and choose **Review source**. Check the messages and select **Confirm & analyze**. Verify the suggested roles and select **Run analysis**. The screenshot, support call and Meet transcript options also upload real synthetic files. Each one passes through the same workflow as a file selected from disk.
 
 Cases are stored on the server and linked to this browser profile. Delete a case in **History** before clearing site data or closing a private browsing session. Sending someone the site URL opens their own workspace. A person using your browser profile can access your cases.
 

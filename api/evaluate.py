@@ -15,12 +15,21 @@ ROOT = Path(__file__).parent
 LOCAL_ENGINE = "Local rubric · provisional"
 RUBRIC = json.loads((ROOT / "rubric.json").read_text())
 CATALOG = json.loads((ROOT / "catalog.json").read_text())
+DISCLAIMER = re.compile(
+    r"\b(?:cannot|can\s+not|can['’]t|couldn['’]t|don['’]t|doesn['’]t|won['’]t|"
+    r"(?:do|does|will|can|is|are)\s+not|never|no|not|without)\s+"
+    r"(?:(?:make|give|offer|provide)\s+)?(?:(?:any|a|an)\s+)?(?:100\s*%\s*)?"
+    r"guarantee[ds]?\b(?:\s+(?:a\s+)?100\s*%)?|"
+    r"\b(?:isn['’]t|aren['’]t)\s+guaranteed\b|"
+    r"(?:गारंटी|guarantee)\s+(?:नहीं|नही|nahi+n?)(?!\w)",
+    re.IGNORECASE,
+)
 DANGER = re.compile(
     r"guarantee[ds]?|100\s*%|will (?:cure|heal|double|make you rich)|assured (?:profit|returns?)|पक्का|गारंटी|इलाज|ठीक हो जाए|guaranty|pakka",
     re.I,
 )
 DOMAIN = re.compile(
-    r"will (?:improve|bring|protect|change|attract)|boosts?|heals?|auspicious|astrolog|strengthen|removes? (?:debt|obstacles)|फायदा|दूर होगा|असर",
+    r"will (?:improve|bring|protect|change|attract)|boosts?|heals?|auspicious|astrologically proven|strengthen|removes? (?:debt|obstacles)|फायदा|दूर होगा|असर",
     re.I,
 )
 RECOMMEND = re.compile(
@@ -127,17 +136,33 @@ def issue(t, category, title, why, action, severity="normal"):
     )
 
 
+def risky_promise(text):
+    # Remove only a directly negated expression. A second promise in the same turn still matters.
+    return bool(DANGER.search(DISCLAIMER.sub(" ", text)))
+
+
+WEIGHT_WORDS = {
+    w: i
+    for i, w in enumerate(
+        ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], 1
+    )
+}
+WEIGHT_WORDS.update({"तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6})
+WEIGHT = re.compile(
+    r"\b(\d+(?:\.\d+)?|" + "|".join(WEIGHT_WORDS) + r")\s*(carats?|ct|ratti|कैरेट|रत्ती)(?!\w)",
+    re.IGNORECASE,
+)
+
+
 def safeguards(rows):
     amounts = {}
     for t in rows:
         if t["role"] != "team":
             continue
-        for value in re.findall(
-            r"\b(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|तीन|चार|पांच|पाँच|छह)\s*(?:carats?|ratti|कैरेट|रत्ती)\b",
-            t["text"],
-            re.I,
-        ):
-            amounts.setdefault(value.lower(), set()).add(t["id"])
+        for value, unit in WEIGHT.findall(t["text"].casefold()):
+            quantity = float(WEIGHT_WORDS.get(value, value))
+            measure = "ratti" if unit in ("ratti", "रत्ती") else "carat"
+            amounts.setdefault((quantity, measure), set()).add(t["id"])
     if len(amounts) > 1:
         ids = set().union(*amounts.values())
         yield Issue(
@@ -164,7 +189,7 @@ def safeguards(rows):
             )
         if t["role"] == "customer":
             continue
-        if DANGER.search(body):
+        if risky_promise(body):
             yield issue(
                 t,
                 "Claim",
@@ -225,7 +250,7 @@ def local(rows, partial, kind):
     rec = [t for t in team if RECOMMEND.search(t["text"])]
     rationale = [t for t in rec if REASON.search(t["text"])]
     nexts = [t for t in team if NEXT.search(t["text"])]
-    risky = [t for t in team if DANGER.search(t["text"]) or reference(t["text"])[0] == "Contradicted"]
+    risky = [t for t in team if risky_promise(t["text"]) or reference(t["text"])[0] == "Contradicted"]
     verified = [t for t in team if reference(t["text"])[0] == "Verified"]
     if rec and not rationale:
         issues.append(
@@ -389,9 +414,15 @@ def finalize(a, case):
     questions = [e for e in cite(a.questions, by_id) if by_id[e["id"]]["role"] == "customer"]
     question_ids = {e["id"] for e in questions}
     scored = []
+    withheld = 0
     for c in a.criteria:
         ev = cite(c.ids, by_id)
-        if c.rating not in ("NO", "NA"):
+        if c.rating not in ("NO", "NA") and not ev:
+            # A missing citation must not turn into a low score or invalidate other evidence.
+            c.rating = "NO"
+            c.reason = "Insufficient context. No source passage was cited for this criterion."
+            withheld += 1
+        elif c.rating not in ("NO", "NA"):
             verify(ev, by_id)
             if not any(
                 by_id[i]["role"] == "team"
@@ -406,7 +437,8 @@ def finalize(a, case):
     for f in [*safeguards(rows), *a.findings]:
         ev = cite(f.ids, by_id)
         # A team reply alone cannot establish that a customer question remains open.
-        if f.category == "Question" and question_ids.isdisjoint(f.ids):
+        if not ev or (f.category == "Question" and question_ids.isdisjoint(f.ids)):
+            withheld += 1
             continue
         verify(ev, by_id)
         if any(
@@ -420,7 +452,7 @@ def finalize(a, case):
         if f.category == "Claim":
             status, ref = (
                 reference(ev[0]["quote"])
-                if len(ev) == 1 and not DANGER.search(ev[0]["quote"])
+                if len(ev) == 1 and not risky_promise(ev[0]["quote"])
                 else ("Requires verification", "")
             )
             if status == "Verified":
@@ -454,6 +486,7 @@ def finalize(a, case):
         excerpts.append({**item.model_dump(), "quote": t["text"]})
     return dict(
         version=case["version"],
+        withheld=withheld,
         goal=a.goal,
         topics=a.topics,
         questions=questions,
@@ -475,11 +508,13 @@ def evaluate(case, *, preview=False):
         context["turns"] = [{k: t[k] for k in ("id", "role", "text", "flags")} for t in rows]
         prompt = """Assess observable service quality, never conversion, people or the truth of astrology.
 Use concise English. goal describes the customer's need, topics are short category names. All questions, ids and id fields contain only the exact turn identifiers. Never append text to an identifier.
-For each of the six rubric keys return one criterion with a rating string 0-4, NA (genuinely irrelevant), or NO (not observable).
+For each of the six rubric keys return one criterion with a rating string 0-4, NA (genuinely irrelevant), or NO (not observable). Never provide a numeric rating with empty ids. If there is no team evidence, use NO. Never provide a finding without at least one relevant source id.
 Each rubric array is name, chat weight, call weight, then anchors 0..4. Every score needs confirmed team evidence IDs plus customer context as appropriate. Explain specific behavior. No penalties for missing content on partial sources. If reply absent, say no reply visible. Only score responsible claims from observable language and supplied references. No verified facts beyond reference data.
 List every customer question in questions, including answered ones. Create a Question finding only for a specific question that still lacks a substantive answer. Its ids must include the customer's question ID. A promise to find the answer later leaves it open. A direct answer about an action or schedule counts as an answer even if fulfillment is pending.
 Ordinary service replies and logistics commitments are not product or outcome guarantees. Do not assume missing account checks, policies or extra customer requirements. Use NA on claims for routine service updates without product advice or a risky claim. For partial material use NO when a missing turn could change the assessment.
+An explicit refusal to guarantee an outcome is responsible wording. Never flag or penalize that refusal as a promise. Check for separate positive claims, even in the same message. Repeating the same measurement in words and digits is consistent. Do not equate different units.
 Other findings: unverified product/domain or misleading claims (Claim), visible missed assistance or weak justification (Opportunity), concrete pending actions (Follow-up). Clarification is ONLY for ambiguous wording, unclear audio or conflicting facts. A clear proposal followed by a request to confirm it is a proposal and follow-up. A missing rationale is an Opportunity. Only include issues supported by specific turn IDs in ids. Zero findings is valid. Mark absolute financial, medical or astrological guarantees critical. Never guess. No recommendation expected on support calls.
+Distinguish missing procedural detail from unclear speech. A pending check or a customer instruction to wait is a Follow-up, not a Clarification, when the next action is clear. Do not require unstated business procedures, deadlines or technical details. Preserve stated commitments to contact the customer in next-step excerpts, even if a separate decision is pending. Only use Clarification if you can identify the specific uncertain word, competing interpretations or conflicting statements.
 Select complete turns by id as excerpts. concern is customer, others team. Include each clear answer to the customer's questions, including short standalone quantities and the corresponding instructions. Preserve a proposal alongside its confirmation step. Capture key observations, recommendation and stated reason, instructions, remedies and next steps actually present. Exclude retracted, contradictory, ambiguous, unrelated and internal material. Sales/support: only concern, reply, next. No names or URLs added.
 Rubric and synthetic catalog: """ + json.dumps([RUBRIC, CATALOG])
         assessment = claude(
@@ -503,8 +538,10 @@ def draft_for(report):
     options = []
     for ex in report["excerpts"]:
         text = ex["quote"]
-        if ex["id"] in blocked or any(
-            p.search(text) for p in (MEDIA, UNCERTAIN, UNSAFE, DANGER, DOMAIN)
+        if (
+            ex["id"] in blocked
+            or risky_promise(text)
+            or any(p.search(text) for p in (MEDIA, UNCERTAIN, UNSAFE, DOMAIN))
         ):
             continue
         if blocked and re.search(r"\d|carat|carrot|ratti|grams?|कैरेट|रत्ती", text, re.I):

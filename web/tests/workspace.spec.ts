@@ -120,6 +120,136 @@ test("laptop upload, sample controls and chart layout", async ({ page }) => {
   await button(page, "Cancel").click();
   await fits(page);
 });
+
+test("opening an editor and saving unchanged preserves the approved copy", async ({
+  page,
+}) => {
+  await page.goto("/#case/sample-0");
+  await button(page, "Customer draft").click();
+  await button(page, "Approve draft").click();
+  await expect(button(page, "Copy approved")).toBeVisible();
+  const recap = await page.locator(".preview").innerText();
+  await button(page, "Edit draft").click();
+  await button(page, "Save draft").click();
+  await expect(button(page, "Copy approved")).toBeVisible();
+  await button(page, "Edit source").click();
+  await button(page, "Save source").click();
+  await expect(button(page, "Edit source")).toBeVisible();
+  await expect(button(page, "Copy approved")).toBeEnabled();
+  await expect(page.locator(".preview")).toHaveText(recap, { useInnerText: true });
+  await page.reload();
+  await button(page, "Customer draft").click();
+  await expect(button(page, "Copy approved")).toBeEnabled();
+});
+
+test("the public walkthrough plays, seeks and opens the interactive guide", async ({
+  page,
+}) => {
+  await page.goto("/walkthrough/");
+  const video = page.locator("video");
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.duration))
+    .toBeGreaterThan(180);
+  await expect(page.locator(".chapters button")).toHaveCount(8);
+  await page
+    .getByRole("button", { name: /Import a Google Meet transcript/ })
+    .click();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(65);
+  await expect(video).toHaveJSProperty("paused", false);
+  await video.evaluate((v: HTMLVideoElement) => v.pause());
+  await fits(page);
+  await page.setViewportSize({ width: 360, height: 760 });
+  await fits(page);
+  await page.getByRole("link", { name: "Try the demo" }).click();
+  const guide = page.getByRole("dialog", { name: "Review guide" });
+  await expect(guide).toBeVisible();
+  await fits(page);
+  await guide.getByRole("button", { name: "Ruby authenticity check" }).click();
+  await expect(
+    page.getByText("Check an outcome guarantee", { exact: true }),
+  ).toBeVisible();
+});
+
+test("Meet recap preserves the recommendation and promised callback", async ({
+  page,
+}) => {
+  await page.goto("/#new/meet");
+  const d = page.getByRole("dialog");
+  await button(page, "Meet transcript").click();
+  await expect(d.getByLabel("Case title")).toHaveValue("Emerald consultation");
+  await d.getByRole("checkbox", { name: /permission/ }).check();
+  await button(page, "Review source").click();
+  await button(page, "Confirm & analyze").click();
+  await button(page, "Run analysis").click();
+  try {
+    await checkEngine(page);
+    await button(page, "Customer draft").click();
+    await expect(page.locator(".preview")).toContainText(
+      "emerald because you wanted a green stone",
+    );
+    await expect(page.locator(".preview")).toContainText(
+      "Please wait for the size confirmation. I will call you tomorrow.",
+    );
+  } finally {
+    await button(page, "History").click();
+    await button(page, "Delete case").click();
+    await button(page, "Delete permanently").click();
+    await expect(
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+    ).toBeVisible();
+  }
+});
+
+test("declining a guarantee is not a critical promise", async ({ page }) => {
+  await page.goto("/#new/meet");
+  const d = page.getByRole("dialog");
+  await expect(d.getByRole("button", { name: "Google Meet" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const conversation = [
+    "[00:01] Customer: I love green stones. Can you guarantee that wearing one will get me a job?",
+    "[00:08] Advisor: We cannot guarantee a job or any particular outcome.",
+    "[00:12] Advisor: I suggest an emerald because you prefer green. Please confirm the ring size by Friday.",
+    "[00:18] Customer: Can you send me a certificate?",
+    "[00:21] Advisor: I'll check and get back to you.",
+  ].join("\n");
+  await d.getByLabel("Choose files").setInputFiles({
+    name: "synthetic-review.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(conversation),
+  });
+  await d.getByRole("checkbox", { name: /permission/ }).check();
+  await button(page, "Review source").click();
+  await button(page, "Confirm & analyze").click();
+  await d.getByLabel(/Confirmed team member/).fill("Demo advisor");
+  await button(page, "Run analysis").click();
+  try {
+    await checkEngine(page);
+    await expect(page.locator(".caseTitle")).toContainText("Demo advisor");
+    await expect(page.locator(".finding.critical")).toHaveCount(0);
+    await expect(
+      page.getByText("Check an outcome guarantee", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page
+        .locator(".finding")
+        .filter({ hasText: /certificate/i })
+        .first(),
+    ).toBeVisible();
+    await button(page, "Customer draft").click();
+    await expect(page.locator(".preview")).toContainText(/emerald/i);
+  } finally {
+    await button(page, "History").click();
+    await button(page, "Delete case").click();
+    await button(page, "Delete permanently").click();
+    await expect(
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening)/ }),
+    ).toBeVisible();
+  }
+});
 test("evidence, correction, approval and reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -152,6 +282,11 @@ test("evidence, correction, approval and reload", async ({ page }) => {
   await expect(page.locator(".preview")).not.toContainText(
     /unclear|five carats/i,
   );
+  await page.locator(".held summary").click();
+  await expect(page.locator(".held")).toContainText("[unclear] carats.");
+  await page.locator(".heldTurn").first().click();
+  await expect(page.locator("#t3")).toBeFocused();
+  await page.locator(".held summary").click();
   await button(page, "Approve draft").click();
   await expect(button(page, "Copy approved")).toBeVisible();
   await button(page, "Edit draft").click();
@@ -293,6 +428,15 @@ for (const [label, file, customer, team] of [
     ).toBeVisible();
     await expect(button(page, "Edit source")).toBeVisible({ timeout: 55000 });
     await button(page, "Edit source").click();
+    if (file === "20-chat.png") {
+      await expect(page.getByLabel("Message t1")).toHaveValue(
+        /What is the price/i,
+      );
+      await expect(page.getByLabel("Message t2")).toHaveValue(
+        /confirm tomorrow/i,
+      );
+      await expect(page.getByLabel("Incomplete source")).toBeChecked();
+    }
     if (customer) {
       await page
         .getByLabel("Role for " + customer, { exact: true })

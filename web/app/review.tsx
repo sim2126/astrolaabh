@@ -63,6 +63,70 @@ type Action = (
   op: string,
   fields?: Record<string, unknown>,
 ) => Promise<boolean>;
+
+function SpeakerFields({ turns, member }: { turns: Turn[]; member: string }) {
+  const speakers = [...new Set(turns.map((t) => t.speaker))];
+  const [roles, setRoles] = useState(
+    () =>
+      speakers.map((s) =>
+        /^customer$/i.test(s)
+          ? "customer"
+          : /^(team|advisor)$/i.test(s)
+            ? "team"
+            : "unknown",
+      ) as string[],
+  );
+  const team = roles.includes("team");
+  return (
+    <>
+      {speakers.map((speaker, i) => (
+        <label key={speaker}>
+          {speaker}
+          <select
+            name={"role" + i}
+            aria-label={"Confirm role for " + speaker}
+            value={roles[i]}
+            onChange={(e) =>
+              setRoles(roles.map((r, j) => (j === i ? e.target.value : r)))
+            }
+          >
+            <option value="unknown">Unconfirmed</option>
+            <option value="customer">Customer</option>
+            <option value="team">Team</option>
+          </select>
+        </label>
+      ))}
+      {team && (
+        <label>
+          Confirmed team member (optional)
+          <input
+            name="member"
+            maxLength={64}
+            defaultValue={member}
+            placeholder="Leave blank if unknown"
+          />
+        </label>
+      )}
+      {(!team || !roles.includes("customer")) && (
+        <p className="hint" role="note">
+          {!team
+            ? "No team speaker selected. A score needs confirmed team messages."
+            : "No customer selected. Questions and customer needs may be missing from the report."}
+        </p>
+      )}
+    </>
+  );
+}
+
+const excerpts = [
+  ["Customer concerns", "concern"],
+  ["Observations", "observation"],
+  ["Responses and recommendations", "reply", "recommendation"],
+  ["Wearing instructions", "wearing"],
+  ["Mantras, rituals and remedies", "remedy"],
+  ["Next steps", "next"],
+];
+
 export default function Review({ id, index, back, refresh, say }: Props) {
   const [data, set] = useState<Detail>(),
     [error, fail] = useState(""),
@@ -140,10 +204,15 @@ export default function Review({ id, index, back, refresh, say }: Props) {
       close();
       if (op === "source") {
         edit(false);
-        show("source");
-        view("Report");
         select("");
-        say("Source saved. Confirm to generate a fresh report.");
+        if (fresh.revision === c.revision) {
+          show(fresh.report ? "report" : "source");
+          say("No changes to save.");
+        } else {
+          show("source");
+          view("Report");
+          say("Source saved. Confirm to generate a fresh report.");
+        }
       }
       if (op === "approve") say("Approved for copying");
       return true;
@@ -620,12 +689,34 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                             </div>
                           </div>
                         </div>
+                        {!!r.withheld && (
+                          <p className="hint">
+                            Some ratings or findings lacked supporting evidence.
+                            They were excluded. Review the source for missing
+                            context.
+                          </p>
+                        )}
                         <details className="breakdown">
                           <summary>
                             <ListChecks size={17} />
                             Score breakdown <span>6 criteria</span>
                             <ChevronDown size={15} />
                           </summary>
+                          <div className="rubricInfo">
+                            Ratings run from 0 to 4. The score uses only
+                            observed criteria, weighted by the percentages
+                            below. Unobservable criteria reduce coverage without
+                            lowering the score. N/A criteria are excluded. Below
+                            60% coverage, the overall score is withheld.
+                            <a
+                              href="https://github.com/sim2126/astrolaabh/blob/main/docs/rubric.md"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="guideLink"
+                            >
+                              Scoring guide <ExternalLink size={14} />
+                            </a>
+                          </div>
                           {r.criteria.map((k) => (
                             <div key={k.key} className="criterion">
                               <div className="row apart">
@@ -766,18 +857,30 @@ export default function Review({ id, index, back, refresh, say }: Props) {
                               Discussion & recommendations
                               <ChevronDown size={15} />
                             </summary>
-                            {r.excerpts
-                              .filter((e) => e.kind !== "concern")
-                              .map((e) => (
-                                <Fragment key={e.id}>
-                                  <b className="excerptKind">{e.kind}</b>
-                                  <Evidence refs={[e]} />
+                            {excerpts.map(([label, ...kinds]) => {
+                              const refs = r.excerpts.filter((e) =>
+                                kinds.includes(e.kind),
+                              );
+                              if (!refs.length && c.kind !== "consultation")
+                                return null;
+                              return (
+                                <Fragment key={label}>
+                                  <b className="excerptKind">{label}</b>
+                                  {refs.length ? (
+                                    <Evidence refs={refs} />
+                                  ) : (
+                                    <small>No confirmed excerpt</small>
+                                  )}
                                 </Fragment>
-                              ))}
-                            {c.kind === "consultation" &&
-                              !r.excerpts.some((e) => e.kind === "remedy") && (
-                                <p>No confirmed remedy excerpt.</p>
-                              )}
+                              );
+                            })}
+                            {c.kind !== "consultation" && (
+                              <p className="hint">
+                                This {c.kind} call does not require consultation
+                                advice. The review focuses on the customer's
+                                request, responses and next steps.
+                              </p>
+                            )}
                           </details>
                         )}
                         <div className="goal">
@@ -808,7 +911,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
               const values = new FormData(e.currentTarget);
               const speakers = [...new Set(c.turns.map((t) => t.speaker))];
               doAction("evaluate", {
-                member: c.member,
+                member: values.get("member") || "",
                 partial: c.partial,
                 turns: c.turns.map(({ id, speaker, text }) => ({
                   id,
@@ -823,26 +926,7 @@ export default function Review({ id, index, back, refresh, say }: Props) {
               Check who said what before scoring. Leave a role unconfirmed if
               you’re unsure. This may limit the score and draft.
             </p>
-            {[...new Set(c.turns.map((t) => t.speaker))].map((speaker, i) => (
-              <label key={speaker}>
-                {speaker}
-                <select
-                  name={"role" + i}
-                  aria-label={"Confirm role for " + speaker}
-                  defaultValue={
-                    /^customer$/i.test(speaker)
-                      ? "customer"
-                      : /^(team|advisor)$/i.test(speaker)
-                        ? "team"
-                        : "unknown"
-                  }
-                >
-                  <option value="unknown">Unconfirmed</option>
-                  <option value="customer">Customer</option>
-                  <option value="team">Team</option>
-                </select>
-              </label>
-            ))}
+            <SpeakerFields turns={c.turns} member={c.member} />
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -1204,8 +1288,8 @@ function EditSource({
       ))}
       {c.report && (
         <p className="hint">
-          Saving retires this report and any approval. Prior edits stay in
-          History.
+          Changing the source retires this report and any approval. Prior edits
+          stay in History.
         </p>
       )}
       <button className="btn primary" disabled={busy}>
@@ -1261,6 +1345,16 @@ function Customer({
     }
   }
   const ids = d.selected;
+  const withheld = new Map<string, string>();
+  for (const finding of c.report?.findings || []) {
+    if (finding.category !== "Claim" && finding.category !== "Clarification")
+      continue;
+    for (const e of finding.evidence) {
+      if (!d.options.some((o) => o.id === e.id))
+        withheld.set(e.id, finding.title);
+    }
+  }
+  const held = c.turns.filter((t) => withheld.has(t.id));
   return (
     <div className="stack">
       <div className="row apart wrap">
@@ -1336,9 +1430,10 @@ function Customer({
             <button
               className="btn primary"
               disabled={disabled}
-              onClick={() =>
-                act("edit", { selected: ids, greeting: d.greeting })
-              }
+              onClick={async () => {
+                if (await act("edit", { selected: ids, greeting: d.greeting }))
+                  edit(false);
+              }}
             >
               Save draft
             </button>
@@ -1386,6 +1481,28 @@ function Customer({
             )}
           </div>
         </>
+      )}
+      {!!held.length && (
+        <details className="held">
+          <summary>
+            <AlertTriangle size={15} /> {held.length}{" "}
+            {held.length === 1 ? "passage withheld" : "passages withheld"}{" "}
+            <ChevronDown size={15} />
+          </summary>
+          <p>
+            These passages stay out of the customer copy. Check for missing next
+            steps and verify unclear details before sharing.
+          </p>
+          {held.map((t) => (
+            <button className="heldTurn" key={t.id} onClick={() => jump(t.id)}>
+              <b>
+                {t.stamp || t.id} · {withheld.get(t.id)}
+              </b>
+              <span>{t.text}</span>
+              <ArrowUpRight size={15} />
+            </button>
+          ))}
+        </details>
       )}
       <div className={"paper " + channel}>
         <div className="paperTitle">

@@ -1,4 +1,4 @@
-// Capture a fresh local sandbox. Use only synthetic fixtures and an empty test database.
+// Capture a fresh browser workspace. Only synthetic fixtures are used.
 import { chromium, expect } from "@playwright/test";
 import { writeFileSync, copyFileSync } from "node:fs";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -9,6 +9,16 @@ const context = await browser.newContext({
   permissions: ["clipboard-read", "clipboard-write"],
 });
 const page = await context.newPage();
+const created = [];
+page.on("response", async (r) => {
+  const request = r.request();
+  if (request.method() !== "POST" || !r.url().endsWith("/cases") || !r.ok())
+    return;
+  const { id, duplicate } = await r.json();
+  const scope = request.headers()["x-demo"];
+  if (!duplicate && scope && /^[a-f0-9]{32}$/.test(id))
+    created.push({ url: r.url() + "/" + id, scope });
+});
 page.setDefaultTimeout(95000);
 const video = page.video();
 const start = Date.now();
@@ -63,7 +73,10 @@ try {
     .getByRole("heading", { name: /Good (morning|afternoon|evening)/ })
     .waitFor();
   await page.evaluate(() => document.fonts.ready);
-  await hold("AstroLaabh   /   A review shift with synthetic conversations", 6);
+  await hold(
+    "AstroLaabh   /   Find customer issues and approve accurate recaps. All examples are synthetic.",
+    5,
+  );
   await page.getByRole("button", { name: /Open questions 3/ }).click();
   await hold(
     "Start with unanswered questions. Each count filters the saved cases.",
@@ -76,8 +89,8 @@ try {
     "A question about a new job",
   );
   await hold(
-    "1   /   Import an authorized WhatsApp export. Screenshots are supported too.",
-    7,
+    "1   /   Import a WhatsApp export with permission to review it.",
+    5,
   );
   await click("Review source");
   await button("Edit source").waitFor();
@@ -87,8 +100,8 @@ try {
   );
   await map("Customer", "Team");
   await hold(
-    "Roles and a verified team member are separate. Leave an unknown name blank.",
-    6,
+    "Roles and identities are separate. Leave an unknown name blank.",
+    5,
   );
   await evaluate();
   await hold(
@@ -118,9 +131,63 @@ try {
   await click("Save follow-up");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await click("Back to list");
+  await upload("WhatsApp", "../samples/20-chat.png", "Price follow-up");
+  await hold("2   /   A WhatsApp screenshot can also start a review.", 4);
+  await click("Review source");
+  cue(
+    "The image is read in message order. A screenshot starts as an incomplete conversation.",
+  );
+  await button("Edit source").waitFor();
+  await hold(
+    "Compare the extracted messages and times with the original before confirming roles.",
+    5,
+  );
+  await map("Left", "Right");
+  await hold(
+    "Only visible evidence counts. The reviewer can fix the order or wording.",
+    4,
+  );
+  await evaluate();
+  await hold(
+    "The price is still open in this excerpt. Check for replies outside the screenshot.",
+    5,
+  );
+  await click("Back to list");
+  await upload(
+    "Google Meet",
+    "../web/public/examples/consultation.txt",
+    "Emerald ring consultation",
+  );
+  await hold(
+    "3   /   Google Meet fallback. Import an authorized transcript when live capture is unavailable.",
+    6,
+  );
+  await click("Review source");
+  await button("Edit source").waitFor();
+  await hold(
+    "Check the speaker labels and the reason for recommending an emerald.",
+    4,
+  );
+  await map("Customer", "Advisor");
+  await hold(
+    "Both call routes use the same source checks and consultation rubric.",
+    4,
+  );
+  await evaluate();
+  await hold(
+    "The internal quality report links each assessment to the transcript.",
+    4,
+  );
+  await click("Customer draft");
+  await expect(page.locator(".preview")).toContainText(/emerald/i);
+  await hold(
+    "Check the recap for missing details. A flagged passage can also hide a useful next step.",
+    5,
+  );
+  await click("Back to list");
   await upload("Recording", "../.local/new.wav", "Order details by email");
   await page.getByRole("dialog").getByRole("combobox").selectOption("support");
-  await hold("2   /   Upload a new two-voice WAV as a support call.", 5);
+  await hold("4   /   Upload a new two-voice WAV as a support call.", 5);
   await click("Review source");
   cue(
     "FFmpeg normalizes the audio. Local models transcribe and separate the speakers.",
@@ -145,9 +212,11 @@ try {
     .getByText("Blue sapphire consultation", { exact: true })
     .click();
   await page.getByRole("article").first().waitFor();
-  await expect(page.locator("audio")).toHaveJSProperty("readyState", 4);
+  await expect(page.locator("audio")).toHaveJSProperty("readyState", 4, {
+    timeout: 25000,
+  });
   await hold(
-    "3   /   In this hand-aligned sample, the gemstone quantity is unclear.",
+    "5   /   In this hand-aligned sample, the gemstone quantity is unclear.",
     6,
   );
   await click("Customer draft");
@@ -157,7 +226,10 @@ try {
   );
   await click("Approve draft");
   await button("Copy approved").waitFor();
-  await hold("For this test, approve the clarification-only version first.", 4);
+  await hold(
+    "For this test, approve the version that asks for clarification.",
+    4,
+  );
   await click("Report");
   await page
     .getByRole("article")
@@ -179,6 +251,7 @@ try {
   await click("Confirm & analyze");
   await page.getByText("Score breakdown", { exact: false }).waitFor();
   await click("Customer draft");
+  await expect(page.locator(".preview")).toContainText("Five carats.");
   await hold(
     "The new draft now includes the confirmed quantity and requires a new approval.",
     6,
@@ -212,7 +285,7 @@ try {
   await page.getByRole("link", { name: "Insights", exact: true }).click();
   await page.getByText("Customer concerns").waitFor();
   await hold(
-    "4   /   Insights shows how many cases contain each concern, with the denominator.",
+    "6   /   Insights shows how many cases contain each concern, with the denominator.",
     6,
   );
   await page.getByLabel("Channel").selectOption("whatsapp");
@@ -262,6 +335,13 @@ try {
   await page.screenshot({ path: "../.local/walk-error.png" });
   throw error;
 } finally {
+  for (const { url, scope } of created) {
+    const deleted = await context.request
+      .delete(url, { headers: { "X-Demo": scope } })
+      .catch(() => null);
+    if (!deleted?.ok()) console.warn("Could not remove a synthetic upload.");
+  }
+  console.log("Temporary synthetic uploads", created.length);
   await context.close();
   await browser.close();
   copyFileSync(await video.path(), "../.local/walk.webm");

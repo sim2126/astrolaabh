@@ -1,0 +1,196 @@
+.watchNav {
+  background: linear-gradient(115deg, #123f36, #0b302a);
+}
+.watchNav > div,
+.watchBody {
+  width: min(1340px, 92vw);
+  margin: auto;
+}
+.watchNav > div,
+.watchTitle,
+.afterWatch,
+.afterWatch > div,
+.watch h2,
+.afterWatch a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.watchNav > div,
+.watchTitle,
+.afterWatch {
+  justify-content: space-between;
+}
+.watchNav > div {
+  height: 72px;
+}
+.watchNav .btn {
+  background: #f7f7f0;
+  color: var(--dark);
+  border: none;
+}
+.watchTitle {
+  margin: clamp(25px, 4vh, 52px) 0 24px;
+  flex-wrap: wrap;
+}
+.watchTitle h1 {
+  font-size: clamp(24px, 2.5vw, 37px);
+  margin: 0.22em 0 0.28em;
+}
+.watchTitle p {
+  font-size: 14px;
+}
+.watchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 346px);
+  gap: 24px;
+  align-items: start;
+}
+.film {
+  min-width: 0;
+}
+.film video {
+  width: 100%;
+  aspect-ratio: 1440/908;
+  display: block;
+  object-fit: contain;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px #17352914;
+  background: #0e332a;
+}
+.film small,
+.film p {
+  display: block;
+  margin: 13px 3px 4px;
+  color: #566963;
+}
+.chapters {
+  padding: 10px;
+}
+.watch h2 {
+  font-size: 16px;
+  gap: 9px;
+}
+.chapters h2 {
+  padding: 10px 9px 16px;
+  border-bottom: 1px solid var(--soft);
+  margin: 0 2px 7px;
+}
+.chapters h2 small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.chapters button {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border-radius: 10px;
+  min-height: clamp(48px, 3.9vw, 60px);
+  padding: 10px 11px;
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.chapters button > svg {
+  color: var(--muted);
+}
+.chapters button time {
+  color: #5a7068;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+}
+.chapters button:hover {
+  background: var(--wash);
+}
+.chapters button[aria-current="step"] {
+  background: var(--active);
+  color: #124b38;
+  font-weight: 610;
+}
+.chapters button[aria-current="step"] svg {
+  color: #196347;
+}
+.afterWatch {
+  margin-top: 28px;
+  border-top: 1px solid var(--edge);
+  padding: 21px 0 36px;
+  flex-wrap: wrap;
+}
+.afterWatch > div {
+  gap: 10px 25px;
+  flex-wrap: wrap;
+}
+.afterWatch a {
+  color: var(--primary);
+  font-weight: 530;
+  font-size: 13.5px;
+  gap: 6px;
+  min-height: 34px;
+}
+.afterWatch a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1024px) {
+  .watchGrid {
+    grid-template-columns: 1fr;
+  }
+  .chapters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .chapters h2 {
+    grid-column: 1/-1;
+  }
+  .watchTitle > div {
+    flex: 1 1 390px;
+  }
+  .afterWatch {
+    display: block;
+  }
+  .afterWatch > div {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .chapters {
+    display: block;
+  }
+  .watchNav > div {
+    height: 62px;
+  }
+  .watchNav .brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .watchNav .brand .mark {
+    width: 25px;
+  }
+  .watchNav .btn {
+    font-size: 12.5px;
+    padding-inline: 10px;
+  }
+  .watchTitle {
+    margin: 21px 0 15px;
+    gap: 12px;
+  }
+  .watchTitle p,
+  .afterWatch a {
+    font-size: 13px;
+  }
+  .watchTitle .btn {
+    min-height: 33px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .watchTitle h1 {
+    margin-top: 5px;
+  }
+  .watchGrid {
+    gap: 14px;
+  }
+  .afterWatch > div {
+    gap: 4px 18px;
+  }
+}

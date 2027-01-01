@@ -70,6 +70,7 @@ export type Index = {
   rubric: Record<string, (string | number)[]>;
 };
 type Report = {
+  withheld?: number;
   score: number | null;
   coverage: number;
   goal: string;
